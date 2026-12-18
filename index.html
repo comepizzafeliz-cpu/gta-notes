@@ -105,7 +105,45 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
   <form class="add" id="addForm" autocomplete="off"><input id="newTask" placeholder="Escribe una tarea…" maxlength="200" enterkeyhint="send"><button class="h" type="submit">Añadir</button></form>
 </div>
 </section>
-<section class="sec" id="s-comp"><div class="soon"><span class="h">Compendio</span>Esta sección la construimos a continuación.</div></section>
+<style>
+#s-comp{position:relative}
+.cv{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 10px;scrollbar-width:none}.cv::-webkit-scrollbar{display:none}
+.cgrid{display:flex;flex-direction:column;gap:10px}
+.ccard{position:relative;display:block;width:100%;aspect-ratio:16/8;overflow:hidden;background:linear-gradient(135deg,#3b1d50,#6a3a82 60%,#8f4f97);text-align:left;flex:none}
+.ccard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ccard .fd{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(0deg,rgba(22,20,26,.9) 0%,rgba(22,20,26,.62) 42%,rgba(22,20,26,0) 100%)}
+.ccard .nm{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.ccard .nm .h{font-size:clamp(22px,6.4vw,28px);line-height:1}
+.ccard .nm small{font-size:12.5px;color:var(--tx2);font-weight:500;padding-bottom:2px}
+.ccard .pb{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.18)}.ccard .pb i{position:absolute;inset:0 auto 0 0;background:#fff}
+.ccard:active{filter:brightness(1.12)}
+.chead{display:flex;align-items:center;gap:10px;padding:2px 16px 8px;flex:none}
+.chead .bk{width:40px;height:40px;display:grid;place-items:center;margin-left:-8px}.chead .bk svg{width:20px;height:20px;stroke:#fff;stroke-width:2.4;fill:none}
+.chead .h{font-size:clamp(24px,7vw,30px);flex:1;line-height:1}
+.chead small{font-size:13px;color:var(--tx2);font-weight:500}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;flex:none;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:0 14px;min-height:34px;font-size:15px;background:rgba(66,30,88,.85);white-space:nowrap}
+.chip.on{background:#fff;color:var(--dk)}
+.ci{display:flex;align-items:center;gap:12px;width:100%;padding:11px 2px;border-bottom:1px solid var(--line);text-align:left}
+.ci .ck{flex:none;width:20px;height:20px;border:2px solid rgba(255,255,255,.85);display:grid;place-items:center}
+.ci.on .ck{background:#fff}.ci.on .ck::after{content:"";width:5px;height:10px;border:solid var(--dk);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ci .tx{flex:1;min-width:0}.ci .tx b{display:block;font-weight:500;font-size:15px}.ci .tx span{display:block;font-size:12.5px;color:var(--tx2);margin-top:2px}
+.ci.on .tx b{opacity:.6}
+.cg{display:flex;align-items:center;gap:10px;width:100%;padding:13px 2px;border-bottom:1px solid var(--line);text-align:left}
+.cg .h{flex:1;font-size:19px}.cg small{font-size:12.5px;color:var(--tx2)}
+.cg svg{width:14px;height:14px;stroke:#fff;stroke-width:2.4;fill:none;transition:transform .3s cubic-bezier(.65,0,.35,1)}
+.cg.open svg{transform:rotate(90deg)}
+.cgi{padding-left:14px;display:none}.cg.open+.cgi{display:block}
+.cdesc{font-size:12.5px;color:var(--tx2);padding:8px 2px 2px}
+</style>
+<section class="sec" id="s-comp">
+  <div class="cv" id="cGrid"><div class="cgrid" id="cCards"></div></div>
+  <div id="cCat" style="display:none;flex:1;min-height:0;flex-direction:column">
+    <div class="chead"><button class="bk" id="cBack" aria-label="Volver"><svg viewBox="0 0 20 20"><path d="M13 3l-7 7 7 7"/></svg></button><span class="h" id="cTitle"></span><small id="cCnt"></small></div>
+    <div class="chips" id="cChips"></div>
+    <div class="cv" id="cList"></div>
+  </div>
+</section>
 <section class="sec" id="s-map"><div class="soon"><span class="h">Mapa</span>Esta sección la construimos a continuación.</div></section>
 <nav class="nav">
   <div class="tabs" id="tabs"></div>
@@ -215,6 +253,45 @@ render();
   if(s.exists){T=(s.data().items||[]).map(x=>Object.assign({},x));lsSave();render();}else if(T.length)flush();
 }catch(e){}})();
 }
+</script>
+<script src="comp.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),C=window.COMP||[];
+const IMG={veh:["img/veh.webp","68% 50%"],wep:["img/wep.webp","30% 50%"],ani:["img/ani.webp","70% 35%"]};
+let M={};try{M=JSON.parse(localStorage.getItem("gtanotes.comp")||"{}")}catch(e){}
+const saveM=()=>{try{localStorage.setItem("gtanotes.comp",JSON.stringify(M))}catch(e){}};
+let cur=null,ct=0,openG={};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function ids(c,ti){const r=[];(ti==null?c.tabs.map((_,i)=>i):[ti]).forEach(t=>{const T=c.tabs[t];(T.items||[]).forEach((_,i)=>r.push(`${c.k}.${t}.-.${i}`));(T.groups||[]).forEach((g,gi)=>(g.items||[]).forEach((_,i)=>r.push(`${c.k}.${t}.${gi}.${i}`)))});return r}
+const cnt=(c,t)=>{const a=ids(c,t);return[a.filter(x=>M[x]).length,a.length]};
+function grid(){
+  $("cCards").innerHTML=C.map((c,i)=>{const[a,b]=cnt(c),im=IMG[c.k];return`<button class="ccard" data-i="${i}">${im?`<img src="${im[0]}" style="object-position:${im[1]}" alt="">`:""}<i class="fd"></i><span class="nm"><span class="h">${esc(c.n)}</span><small>${a} / ${b}</small></span><span class="pb"><i style="width:${b?a/b*100:0}%"></i></span></button>`}).join("");
+}
+function item(id,it){return`<button class="ci${M[id]?" on":""}" data-id="${id}"><i class="ck"></i><span class="tx"><b>${esc(it.n)}</b>${it.d?`<span>${esc(it.d)}</span>`:""}</span></button>`}
+function cat(){
+  const c=C[cur],T=c.tabs[ct];const[a,b]=cnt(c);
+  $("cTitle").textContent=c.n;$("cCnt").textContent=`${a} / ${b}`;
+  $("cChips").style.display=c.tabs.length>1?"":"none";
+  $("cChips").innerHTML=c.tabs.map((t,i)=>`<button class="chip h${i===ct?" on":""}" data-t="${i}">${esc(t.n)}</button>`).join("");
+  let h="";
+  (T.groups||[]).forEach((g,gi)=>{const ii=(g.items||[]).map((_,i)=>`${c.k}.${ct}.${gi}.${i}`),d=ii.filter(x=>M[x]).length,k=`${c.k}.${ct}.${gi}`;
+    h+=`<button class="cg${openG[k]?" open":""}" data-g="${k}"><span class="h">${esc(g.n)}</span><small>${d} / ${ii.length}</small><svg viewBox="0 0 14 14"><path d="M5 2l5 5-5 5"/></svg></button><div class="cgi">${g.desc?`<div class="cdesc">${esc(g.desc)}</div>`:""}${(g.items||[]).map((it,i)=>item(ii[i],it)).join("")}</div>`});
+  (T.items||[]).forEach((it,i)=>h+=item(`${c.k}.${ct}.-.${i}`,it));
+  $("cList").innerHTML=h;
+}
+function show(i){cur=i;ct=0;$("cGrid").style.display="none";$("cCat").style.display="flex";cat();$("cList").scrollTop=0;}
+function back(){cur=null;$("cCat").style.display="none";$("cGrid").style.display="";grid();}
+$("cCards").addEventListener("click",e=>{const b=e.target.closest(".ccard");if(b)show(+b.dataset.i)});
+$("cBack").onclick=back;
+$("cChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;ct=+b.dataset.t;cat();$("cList").scrollTop=0;b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})});
+$("cList").addEventListener("click",e=>{const g=e.target.closest(".cg");if(g){openG[g.dataset.g]=!openG[g.dataset.g];g.classList.toggle("open");return}
+  const it=e.target.closest(".ci");if(!it)return;const id=it.dataset.id;if(M[id])delete M[id];else M[id]=1;saveM();it.classList.toggle("on",!!M[id]);
+  const st=$("cList").scrollTop;cat();$("cList").scrollTop=st;});
+grid();
+const prevBack=window.appBack;
+window.appBack=function(){if(cur!=null&&$("s-comp").classList.contains("on")){back();return true}return prevBack?prevBack():false};
+})();
 </script>
 </body>
 </html>
