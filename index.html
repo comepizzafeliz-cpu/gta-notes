@@ -145,7 +145,7 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
   </div>
 </section>
 <style>#s-map{position:relative;margin:0 0 6px}#mapFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#549cb4}</style>
-<section class="sec" id="s-map"><div class="soon" id="mapSoon"><span class="h">Mapa</span>Cargando el mapa…</div></section>
+<section class="sec" id="s-map"></section>
 <nav class="nav">
   <div class="tabs" id="tabs"></div>
 </nav>
@@ -250,11 +250,7 @@ try{T=JSON.parse(localStorage.getItem(LS)||"[]")||[]}catch(e){T=[]}
 render();
 /* Mapa: la app Mapa Leonida va dentro de la APK (carpeta map/) y se carga al abrir la pestaña */
 window.mapLoad=function(){if($("mapFrame"))return;const f=document.createElement("iframe");f.id="mapFrame";f.src="map/index.html";f.allow="geolocation";$("s-map").appendChild(f);};
-function mapBack(){const f=$("mapFrame");if(!f||!$("s-map").classList.contains("on"))return false;try{const w=f.contentWindow,d=w.document;
-  if(/ficha\.html/.test(w.location.pathname)){w.history.back();return true}
-  const pop=d.querySelector(".maplibregl-popup-close-button");if(pop){pop.click();return true}
-  const app=d.getElementById("app");if(app&&app.classList.contains("side-mobile")){const x=d.getElementById("sideClose");if(x)x.click();return true}
-  d.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));}catch(e){}return false}
+function mapBack(){const f=$("mapFrame");if(!f||!$("s-map").classList.contains("on"))return false;try{const w=f.contentWindow;return !!(w.mapBack&&w.mapBack())}catch(e){}return false}
 window.appBack=function(){if(mapBack())return true;if(editing){editing=null;render(true);return true}if(openRow){closeOpen();return true}if(sel){sel=null;render(true);return true}if(secIx){secIx=0;render(true);return true}return false};
 (async()=>{if(!window.claude||!window.claude.use)return;try{
   const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!user)return;const id=await user.id();if(!id)return;DB=db;UID=id;
