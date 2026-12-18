@@ -144,7 +144,8 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
     <div class="cv" id="cList"></div>
   </div>
 </section>
-<section class="sec" id="s-map"><div class="soon"><span class="h">Mapa</span>Esta sección la construimos a continuación.</div></section>
+<style>#s-map{position:relative;margin:0 0 6px}#mapFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#549cb4}</style>
+<section class="sec" id="s-map"><div class="soon" id="mapSoon"><span class="h">Mapa</span>Cargando el mapa…</div></section>
 <nav class="nav">
   <div class="tabs" id="tabs"></div>
 </nav>
@@ -176,7 +177,7 @@ function render(keep){
   const TB=$("tabs");if(!TB.firstChild)TB.innerHTML=SECS.map((x,i)=>`<button class="tab h" data-i="${i}">${x[1]}</button>`).join("")+'<i class="ind"><b class="lb">'+SECS.map(x=>`<span class="h">${x[1]}</span>`).join("")+'</b></i>';
   TB.querySelectorAll(".tab").forEach((b,i)=>b.classList.toggle("on",i===secIx));
   const IN=TB.querySelector(".ind");IN.style.setProperty("--i",secIx);IN.firstChild.style.setProperty("--i",secIx);IN.className="ind i"+secIx;
-  SECS.forEach((x,i)=>$("s-"+x[0]).classList.toggle("on",i===secIx));if(window.compFit)requestAnimationFrame(window.compFit);
+  SECS.forEach((x,i)=>$("s-"+x[0]).classList.toggle("on",i===secIx));if(secIx===2&&window.mapLoad)window.mapLoad();
   $("filBtn").innerHTML=ICON_FIL+FIL[tab];
   const L=$("list"),v=shown();L.classList.toggle("up",UP);
   L.innerHTML=v.length?v.map(t=>`<div class="it${t.id===sel?" sel":""}${t.done?" done":""}" data-id="${t.id}"><div class="act"><button class="h" data-a="del">Eliminar</button></div><div class="fg">
@@ -247,7 +248,14 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input"))return;if(e
 /* ---------- arranque ---------- */
 try{T=JSON.parse(localStorage.getItem(LS)||"[]")||[]}catch(e){T=[]}
 render();
-window.appBack=function(){if(editing){editing=null;render(true);return true}if(openRow){closeOpen();return true}if(sel){sel=null;render(true);return true}if(secIx){secIx=0;render(true);return true}return false};
+/* Mapa: la app Mapa Leonida va dentro de la APK (carpeta map/) y se carga al abrir la pestaña */
+window.mapLoad=function(){if($("mapFrame"))return;const f=document.createElement("iframe");f.id="mapFrame";f.src="map/index.html";f.allow="geolocation";$("s-map").appendChild(f);};
+function mapBack(){const f=$("mapFrame");if(!f||!$("s-map").classList.contains("on"))return false;try{const w=f.contentWindow,d=w.document;
+  if(/ficha\.html/.test(w.location.pathname)){w.history.back();return true}
+  const pop=d.querySelector(".maplibregl-popup-close-button");if(pop){pop.click();return true}
+  const app=d.getElementById("app");if(app&&app.classList.contains("side-mobile")){const x=d.getElementById("sideClose");if(x)x.click();return true}
+  d.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));}catch(e){}return false}
+window.appBack=function(){if(mapBack())return true;if(editing){editing=null;render(true);return true}if(openRow){closeOpen();return true}if(sel){sel=null;render(true);return true}if(secIx){secIx=0;render(true);return true}return false};
 (async()=>{if(!window.claude||!window.claude.use)return;try{
   const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!user)return;const id=await user.id();if(!id)return;DB=db;UID=id;
   const s=await db.doc(`data/users/${id}/notes`).get();
