@@ -248,6 +248,7 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input"))return;if(e
 /* ---------- arranque ---------- */
 try{T=JSON.parse(localStorage.getItem(LS)||"[]")||[]}catch(e){T=[]}
 render();
+window.appBack=function(){if(editing){editing=null;render(true);return true}if(openRow){closeOpen();return true}if(sel){sel=null;render(true);return true}if(secIx){secIx=0;render(true);return true}return false};
 (async()=>{if(!window.claude||!window.claude.use)return;try{
   const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!user)return;const id=await user.id();if(!id)return;DB=db;UID=id;
   const s=await db.doc(`data/users/${id}/notes`).get();
