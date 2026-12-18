@@ -35,15 +35,31 @@ button{cursor:pointer}
 <style>
 header{padding:18px 16px 4px;text-align:center}
 h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:12px}
+.logo{display:block;margin:2px auto 0;height:clamp(50px,14vw,66px);width:auto;pointer-events:none;user-select:none}
+.tabs{--S:14px;--G:5px;--E:cubic-bezier(.65,0,.35,1);position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;isolation:isolate}
+.tabs .tab{position:relative;background:none}
+.tabs .tab::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--S)/-2);right:calc(var(--S)/-2);background:rgba(66,30,88,.85);z-index:-1;
+ clip-path:polygon(calc(var(--S) + var(--G)/2) 0,calc(100% - var(--G)/2) 0,calc(100% - var(--S) - var(--G)/2) 100%,calc(var(--G)/2) 100%)}
+.tabs .tab:first-of-type::before{clip-path:polygon(calc(var(--S)/2) 0,calc(100% - var(--G)/2) 0,calc(100% - var(--S) - var(--G)/2) 100%,calc(var(--S)/2) 100%)}
+.tabs .tab:last-of-type::before{clip-path:polygon(calc(var(--S) + var(--G)/2) 0,calc(100% - var(--S)/2) 0,calc(100% - var(--S)/2) 100%,calc(var(--G)/2) 100%)}
+.tabs .ind{position:absolute;top:0;bottom:0;left:calc(var(--S)/-2);width:calc(100%/3 + var(--S));background:#fff;z-index:1;pointer-events:none;
+ transform:translateX(calc(var(--i,0) * (100% - var(--S))));transition:transform .55s var(--E),clip-path .55s var(--E);
+ clip-path:polygon(calc(var(--S) + var(--G)/2) 0,calc(100% - var(--G)/2) 0,calc(100% - var(--S) - var(--G)/2) 100%,calc(var(--G)/2) 100%)}
+.tabs .ind.i0{clip-path:polygon(calc(var(--S)/2) 0,calc(100% - var(--G)/2) 0,calc(100% - var(--S) - var(--G)/2) 100%,calc(var(--S)/2) 100%)}
+.tabs .ind.i2{clip-path:polygon(calc(var(--S) + var(--G)/2) 0,calc(100% - var(--S)/2) 0,calc(100% - var(--S)/2) 100%,calc(var(--G)/2) 100%)}
+.tabs .ind .lb{position:absolute;top:0;bottom:0;left:calc(var(--S)/2);width:calc((100% - var(--S))*3);display:grid;grid-template-columns:repeat(3,1fr);
+ transform:translateX(calc(var(--i,0) * -100% / 3));transition:transform .55s var(--E)}
+.tabs .ind,.tabs .ind .lb span{font-style:normal}
+.tabs .ind .lb span{display:grid;place-items:center;color:var(--dk);font-size:clamp(15px,4.2vw,18px)}
+@media (prefers-reduced-motion:reduce){.tabs .ind,.tabs .ind .lb{transition:none}}
 .sec{display:none;flex:1;min-height:0;flex-direction:column}.sec.on{display:flex}
 .soon{margin:auto;text-align:center;padding:24px;color:var(--tx2)}.soon .h{display:block;color:#fff;font-size:26px;margin-bottom:8px}
 .g{display:inline-grid;place-items:center;min-width:28px;height:22px;padding:0 5px;background:#fff;color:var(--dk);border-radius:3px;font-family:Head;font-weight:800;font-size:12px;line-height:1;flex:none}
 .tab{font-size:clamp(15px,4.2vw,18px);min-height:44px;background:rgba(66,30,88,.85)}
-.tab.on{background:#fff;color:var(--dk)}
+.tabs .tab.on{color:#fff}
 </style>
 <header>
-  <h1 class="h">GTA Notes</h1>
+  <h1 style="margin:0"><img class="logo" src="logo.png" alt="GTA Notes"></h1>
   <div class="tabs" id="tabs"></div>
 </header>
 
@@ -118,7 +134,9 @@ const find=id=>T.findIndex(t=>t.id===id);
 const ICON_FIL='<svg viewBox="0 0 14 14"><path d="M1.5 2.5h11L8.5 7.5v4l-3 1.5V7.5z"/></svg>',ICON_UP='<svg viewBox="0 0 14 14"><path d="M7 12V2M3 6l4-4 4 4"/></svg>',ICON_DN='<svg viewBox="0 0 14 14"><path d="M7 2v10M3 8l4 4 4-4"/></svg>';
 
 function render(keep){
-  $("tabs").innerHTML=SECS.map((x,i)=>`<button class="tab h${i===secIx?" on":""}" data-i="${i}">${x[1]}</button>`).join("");
+  const TB=$("tabs");if(!TB.firstChild)TB.innerHTML=SECS.map((x,i)=>`<button class="tab h" data-i="${i}">${x[1]}</button>`).join("")+'<i class="ind"><b class="lb">'+SECS.map(x=>`<span class="h">${x[1]}</span>`).join("")+'</b></i>';
+  TB.querySelectorAll(".tab").forEach((b,i)=>b.classList.toggle("on",i===secIx));
+  const IN=TB.querySelector(".ind");IN.style.setProperty("--i",secIx);IN.firstChild.style.setProperty("--i",secIx);IN.className="ind i"+secIx;
   SECS.forEach((x,i)=>$("s-"+x[0]).classList.toggle("on",i===secIx));
   $("filBtn").innerHTML=ICON_FIL+FIL[tab];
   const L=$("list"),v=shown();L.classList.toggle("up",UP);
