@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GTA NOTES</title>
+<meta name="claude:search" content="Lista de tareas personal con la estética de un menú de pausa de videojuego: escribes tus tareas abajo, las marcas como hechas, las reordenas arrastrándolas y las borras deslizando hacia un lado. Fondo degradado morado con palmeras y tipografía condensada en mayúsculas.">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4a2462">
+<style>
+@font-face{font-family:Head;src:url(fonts/head-700.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Head;src:url(fonts/head-800.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Body;src:url(fonts/body-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Body;src:url(fonts/body-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Body;src:url(fonts/body-700.woff2) format("woff2");font-weight:700}
+:root{color-scheme:dark;--sel:#f3eef5;--dk:#2a1636;--line:rgba(255,255,255,.2);--tx2:rgba(255,255,255,.72);--red:#d8314e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#43205a;color:#fff;font:15px/1.45 Body,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0}
+button{cursor:pointer}
+.h{font-family:Head,"Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.05}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bg{position:fixed;inset:0;background:radial-gradient(90% 70% at 0% 100%,#c463b4 0%,transparent 60%),radial-gradient(80% 60% at 100% 0%,#8d4aa0 0%,transparent 70%),linear-gradient(165deg,#4a2462 0%,#6e3a88 50%,#9a4f9e 100%)}
+#bg img{position:absolute;right:-4%;bottom:0;width:min(900px,115vw);opacity:.32;pointer-events:none;user-select:none}
+#app{position:relative;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);max-width:820px;margin:0 auto}
+</style>
+</head>
+<body>
+<div id="bg"><img src="palms.webp" alt=""></div>
+<div id="app">
+
+<style>
+header{padding:18px 16px 4px;text-align:center}
+h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:12px}
+.sec{display:none;flex:1;min-height:0;flex-direction:column}.sec.on{display:flex}
+.soon{margin:auto;text-align:center;padding:24px;color:var(--tx2)}.soon .h{display:block;color:#fff;font-size:26px;margin-bottom:8px}
+.g{display:inline-grid;place-items:center;min-width:28px;height:22px;padding:0 5px;background:#fff;color:var(--dk);border-radius:3px;font-family:Head;font-weight:800;font-size:12px;line-height:1;flex:none}
+.tab{font-size:clamp(15px,4.2vw,18px);min-height:44px;background:rgba(66,30,88,.85)}
+.tab.on{background:#fff;color:var(--dk)}
+</style>
+<header>
+  <h1 class="h">GTA Notes</h1>
+  <div class="tabs" id="tabs"></div>
+</header>
+
+<style>
+.list{flex:1;min-height:0;overflow-y:auto;padding:6px 16px 6px;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.6) transparent}
+.list.up::before{content:"";flex:1}
+.it{position:relative;overflow:hidden;border-bottom:1px solid var(--line);flex:none;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.list.up .it:first-of-type{border-top:1px solid var(--line)}
+.fg{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 4px 0 8px;background:transparent}
+.it.sel .fg{background:var(--sel);color:var(--dk)}
+.it.drag{z-index:5;overflow:visible}
+.it.drag .fg{background:var(--sel);color:var(--dk);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.act{position:absolute;top:0;right:0;bottom:0;width:0;background:var(--red);display:flex;justify-content:flex-end;overflow:hidden}
+.act button{flex:none;width:120px;height:100%;font-size:16px;color:#fff;touch-action:none}
+.ck{flex:none;width:28px;height:28px;display:grid;place-items:center}
+.ck i{width:18px;height:18px;border:1.6px solid currentColor;display:grid;place-items:center;opacity:.85}
+.it.done .ck i{background:currentColor}
+.it.done .ck i::after{content:"";width:5px;height:9px;border:solid var(--dk);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.it.sel.done .ck i::after{border-color:var(--sel)}
+.tx{flex:1;font-size:15px;padding:13px 0;overflow-wrap:anywhere}
+.it.done .tx{opacity:.55;text-decoration:line-through}
+.ed{flex:1;font-size:16px;padding:10px 0;outline:0;border-bottom:1px solid currentColor;user-select:text;-webkit-user-select:text}
+.hd{flex:none;width:40px;height:48px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.hd svg{width:16px;height:16px;fill:currentColor;opacity:.75}
+.empty{margin:auto 0;padding:22px 4px;color:var(--tx2);text-align:center}
+.empty b{color:#fff}
+</style>
+<section class="sec on" id="s-todo"><div class="list" id="list"></div>
+
+<style>
+.bottom{flex:none;padding:4px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(30,10,44,.85),rgba(30,10,44,0))}
+.meta{display:flex;justify-content:space-between;align-items:center;min-height:34px}
+.cnt{font-size:13px;font-weight:500}.cnt span{color:var(--tx2)}
+.tools{display:flex;gap:16px}
+.ord{display:flex;align-items:center;gap:6px;font-size:12.5px;min-height:34px;color:var(--tx2)}
+.ord svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none}
+.add{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:52px;background:rgba(32,12,46,.7);border:1px solid rgba(255,255,255,.3)}
+.add:focus-within{border-color:#fff}
+.add input{flex:1;font-size:16px;min-height:50px;outline:0}
+.add input::placeholder{color:rgba(255,255,255,.5)}
+.add button{font-size:15px;padding:8px 0 8px 6px}
+</style>
+<div class="bottom">
+  <div class="meta"><div class="cnt" id="cnt"></div><div class="tools"><button class="ord h" id="filBtn"></button><button class="ord h" id="ordBtn"></button></div></div>
+  <form class="add" id="addForm" autocomplete="off"><input id="newTask" placeholder="Escribe una tarea…" maxlength="200" enterkeyhint="send"><button class="h" type="submit">Añadir</button></form>
+</div>
+</section>
+<section class="sec" id="s-comp"><div class="soon"><span class="h">Compendio</span>Esta sección la construimos a continuación.</div></section>
+<section class="sec" id="s-map"><div class="soon"><span class="h">Mapa</span>Esta sección la construimos a continuación.</div></section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SECS=[["todo","To Do"],["comp","Compendio"],["map","Mapa"]];const FIL=["Todas","Sin terminar","Terminadas"];let secIx=0;
+const LS="gtanotes.v1",LSO="gtanotes.order";
+let T=[],tab=0,sel=null,editing=null,DB=null,UID=null,UP=true;
+try{UP=localStorage.getItem(LSO)!=="down"}catch(e){}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* guardado en tu cuenta (móvil y PC) y en este navegador */
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(T))}catch(e){}}
+let st=null,busy=false,again=false;
+function save(){lsSave();if(!DB)return;clearTimeout(st);st=setTimeout(flush,500);}
+async function flush(){if(busy){again=true;return}busy=true;try{await DB.doc(`data/users/${UID}/notes`).set({v:1,items:T});}catch(e){}busy=false;if(again){again=false;flush();}}
+
+const visible=()=>T.filter(t=>tab===0||(tab===1?!t.done:t.done));
+/* en pantalla: T[0] (la más reciente) queda abajo, junto al cuadro de texto */
+const shown=()=>UP?visible().reverse():visible();
+const find=id=>T.findIndex(t=>t.id===id);
+const ICON_FIL='<svg viewBox="0 0 14 14"><path d="M1.5 2.5h11L8.5 7.5v4l-3 1.5V7.5z"/></svg>',ICON_UP='<svg viewBox="0 0 14 14"><path d="M7 12V2M3 6l4-4 4 4"/></svg>',ICON_DN='<svg viewBox="0 0 14 14"><path d="M7 2v10M3 8l4 4 4-4"/></svg>';
+
+function render(keep){
+  $("tabs").innerHTML=SECS.map((x,i)=>`<button class="tab h${i===secIx?" on":""}" data-i="${i}">${x[1]}</button>`).join("");
+  SECS.forEach((x,i)=>$("s-"+x[0]).classList.toggle("on",i===secIx));
+  $("filBtn").innerHTML=ICON_FIL+FIL[tab];
+  const L=$("list"),v=shown();L.classList.toggle("up",UP);
+  L.innerHTML=v.length?v.map(t=>`<div class="it${t.id===sel?" sel":""}${t.done?" done":""}" data-id="${t.id}"><div class="act"><button class="h" data-a="del">Eliminar</button></div><div class="fg">
+    <button class="ck" data-a="ck" aria-label="Hecha"><i></i></button>
+    ${editing===t.id?`<input class="ed" id="ed" value="${esc(t.text)}" maxlength="200">`:`<span class="tx" data-a="sel">${esc(t.text)}</span>`}
+    <span class="hd" data-a="drag" aria-label="Arrastrar"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="2"/><rect x="2" y="7" width="12" height="2"/><rect x="2" y="11" width="12" height="2"/></svg></span></div></div>`).join(""):`<div class="empty">${tab===2?"Todavía no has terminado nada.":tab===1?"<b>Nada sin terminar.</b> Buen trabajo.":"Escribe tu primera tarea abajo."}</div>`;
+  const done=T.filter(t=>t.done).length;
+  $("cnt").innerHTML=`${done} <span>/ ${T.length} hechas</span>`;
+  $("ordBtn").innerHTML=UP?ICON_UP+"Nuevas abajo":ICON_DN+"Nuevas arriba";
+  if(!keep)L.scrollTop=UP?L.scrollHeight:0;
+  if(editing){const e=$("ed");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}}
+}
+/* aplica un nuevo orden visual a las tareas visibles, sin tocar las demás */
+function applyShown(order){const ids=UP?order.slice().reverse():order;const slots=[];T.forEach((t,i)=>{if(ids.includes(t.id))slots.push(i)});const map=Object.fromEntries(T.map(t=>[t.id,t]));slots.forEach((s,k)=>T[s]=map[ids[k]]);save();}
+function finishEdit(){const e=$("ed");if(!e||!editing)return;const i=find(editing),v=e.value.trim();if(i>=0){if(v)T[i].text=v;else T.splice(i,1);}editing=null;save();render(true);}
+
+$("addForm").addEventListener("submit",e=>{e.preventDefault();const v=$("newTask").value.trim();if(!v)return;
+  T.unshift({id:uid(),text:v,done:false,t:Date.now()});if(tab===2)tab=0;$("newTask").value="";save();render();});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;secIx=+b.dataset.i;sel=null;editing=null;closeOpen();render();});
+$("filBtn").onclick=()=>{tab=(tab+1)%3;sel=null;editing=null;openRow=null;render();};
+$("ordBtn").onclick=()=>{UP=!UP;try{localStorage.setItem(LSO,UP?"up":"down")}catch(e){}render();};
+
+/* ---------- deslizar para borrar / arrastrar para mover ---------- */
+const OPEN=120;let sw=null,openRow=null,drag=null,suppress=false,delRow=null;
+function setSwipe(row,dx){row.querySelector(".fg").style.transform=dx?`translateX(${-dx}px)`:"";row.querySelector(".act").style.width=dx+"px";}
+function closeOpen(){if(openRow){setSwipe(openRow,0);openRow=null;}}
+$("list").addEventListener("pointerdown",e=>{
+  const row=e.target.closest(".it");if(!row||e.target.id==="ed")return;
+  if(e.target.closest(".hd")){ /* arrastrar */
+    e.preventDefault();closeOpen();const rows=[...$("list").querySelectorAll(".it")];
+    drag={row,id:row.dataset.id,y0:e.clientY,rows,h:row.offsetHeight,from:rows.indexOf(row),to:rows.indexOf(row)};row.classList.add("drag");
+    e.target.closest(".hd").setPointerCapture(e.pointerId);return;}
+  if(e.target.closest(".act")){e.preventDefault();delRow=row;return;}
+  sw={row,x0:e.clientX,y0:e.clientY,base:row===openRow?OPEN:0,dx:row===openRow?OPEN:0,mode:null,pid:e.pointerId};
+});
+$("list").addEventListener("pointermove",e=>{
+  if(drag){const dy=e.clientY-drag.y0;drag.row.style.transform=`translateY(${dy}px)`;
+    const to=Math.max(0,Math.min(drag.rows.length-1,drag.from+Math.round(dy/drag.h)));
+    if(to!==drag.to){drag.to=to;drag.rows.forEach((r,i)=>{if(r===drag.row)return;let s=0;if(drag.from<to&&i>drag.from&&i<=to)s=-drag.h;if(drag.from>to&&i<drag.from&&i>=to)s=drag.h;r.style.transform=s?`translateY(${s}px)`:"";});}
+    const L=$("list").getBoundingClientRect();if(e.clientY<L.top+40)$("list").scrollTop-=8;if(e.clientY>L.bottom-40)$("list").scrollTop+=8;return;}
+  if(!sw)return;const dx=sw.x0-e.clientX,dy=e.clientY-sw.y0;
+  if(!sw.mode){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){sw.mode="x";if(openRow&&openRow!==sw.row)closeOpen();try{sw.row.setPointerCapture(sw.pid)}catch(_){}}else if(Math.abs(dy)>8){sw=null;return}}
+  if(sw.mode==="x"){sw.dx=Math.max(0,Math.min(sw.row.offsetWidth*.6,sw.base+dx));setSwipe(sw.row,sw.dx);}
+});
+function endPointer(e){
+  if(delRow){const r=delRow;delRow=null;if(e&&e.type==="pointerup"&&e.target.closest&&e.target.closest(".act")===r.querySelector(".act")){const i=find(r.dataset.id);if(i>=0){if(sel===T[i].id)sel=null;T.splice(i,1);}openRow=null;suppress=true;setTimeout(()=>suppress=false,400);save();render(true);}return;}
+  if(drag){const {id,from,to,rows}=drag;drag=null;rows.forEach(r=>{r.style.transform="";r.classList.remove("drag")});
+    if(from!==to){const order=shown().map(t=>t.id);const [m]=order.splice(from,1);order.splice(to,0,m);applyShown(order);}
+    sel=null;render(true);return;}
+  if(!sw)return;if(sw.mode==="x"){suppress=true;setTimeout(()=>suppress=false,400);if(sw.dx>OPEN/2){setSwipe(sw.row,OPEN);openRow=sw.row;}else{setSwipe(sw.row,0);if(openRow===sw.row)openRow=null;}}sw=null;
+}
+$("list").addEventListener("pointerup",endPointer);$("list").addEventListener("pointercancel",endPointer);
+
+$("list").addEventListener("click",e=>{
+  if(suppress){suppress=false;return}
+  const row=e.target.closest(".it");if(!row)return;const id=row.dataset.id,a=(e.target.closest("[data-a]")||{}).dataset?.a,i=find(id);
+  if(openRow){closeOpen();return}
+  if(a==="ck"){T[i].done=!T[i].done;save();render(true);return}
+  if(a==="drag"||e.target.id==="ed")return;
+  if(sel===id){editing=id;render(true);return}
+  sel=id;editing=null;render(true);
+});
+document.addEventListener("pointerdown",e=>{if(openRow&&!e.target.closest(".it"))closeOpen();});
+$("list").addEventListener("keydown",e=>{if(e.target.id!=="ed")return;if(e.key==="Enter"){e.preventDefault();finishEdit();}if(e.key==="Escape"){editing=null;render(true);}});
+$("list").addEventListener("focusout",e=>{if(e.target.id==="ed")setTimeout(finishEdit,0);});
+document.addEventListener("keydown",e=>{if(e.target.closest("input"))return;if(e.key==="Escape"){sel=null;closeOpen();render(true);}});
+
+/* ---------- arranque ---------- */
+try{T=JSON.parse(localStorage.getItem(LS)||"[]")||[]}catch(e){T=[]}
+render();
+(async()=>{if(!window.claude||!window.claude.use)return;try{
+  const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!user)return;const id=await user.id();if(!id)return;DB=db;UID=id;
+  const s=await db.doc(`data/users/${id}/notes`).get();
+  if(s.exists){T=(s.data().items||[]).map(x=>Object.assign({},x));lsSave();render();}else if(T.length)flush();
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
