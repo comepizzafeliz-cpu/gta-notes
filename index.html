@@ -153,6 +153,10 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
 </section>
 <style>#s-map{position:absolute;inset:0;margin:0;z-index:0}
 .nav{position:relative;z-index:2;margin-top:auto}
+.sec.in{animation:secIn .26s cubic-bezier(.2,.8,.2,1)}
+.sec.out{animation:secOut .14s ease-in forwards}
+@keyframes secIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes secOut{to{opacity:0;transform:scale(.98)}}
 body.onmap .nav .tabs .tab::before{background:rgba(40,16,56,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 body.onmap #bg::after{display:none}#mapFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#549cb4}</style>
 <section class="sec" id="s-map"></section>
@@ -206,7 +210,15 @@ function finishEdit(){const e=$("ed");if(!e||!editing)return;const i=find(editin
 
 $("addForm").addEventListener("submit",e=>{e.preventDefault();const v=$("newTask").value.trim();if(!v)return;
   T.unshift({id:uid(),text:v,done:false,t:Date.now()});if(tab===2)tab=0;$("newTask").value="";save();render();});
-$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;secIx=+b.dataset.i;sel=null;editing=null;closeOpen();render();});
+/* cambio de pestaña: la actual sale con un fundido y la nueva entra con un pequeño "pop" */
+let secBusy=null;
+function switchSec(i){if(i===secIx&&!secBusy)return;const old=$("s-"+SECS[secIx][0]);sel=null;editing=null;closeOpen();
+  const show=()=>{secBusy=null;old.classList.remove("out");secIx=i;render();const n=$("s-"+SECS[i][0]);n.classList.remove("in");void n.offsetWidth;n.classList.add("in")};
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches){show();return}
+  clearTimeout(secBusy);old.classList.add("out");
+  const IN=$("tabs").querySelector(".ind");secIx=i;IN.style.setProperty("--i",i);IN.firstChild.style.setProperty("--i",i);IN.className="ind i"+i;
+  secBusy=setTimeout(show,140)}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;switchSec(+b.dataset.i);});
 $("filBtn").onclick=()=>{tab=(tab+1)%3;sel=null;editing=null;openRow=null;render();};
 $("ordBtn").onclick=()=>{UP=!UP;try{localStorage.setItem(LSO,UP?"up":"down")}catch(e){}render();};
 
@@ -261,14 +273,14 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input"))return;if(e
 try{T=JSON.parse(localStorage.getItem(LS)||"[]")||[]}catch(e){T=[]}
 render();
 /* Mapa: la app Mapa Leonida va dentro de la APK (carpeta map/) y se carga al abrir la pestaña */
-window.mapLoad=function(){if($("mapFrame"))return;const f=document.createElement("iframe");f.id="mapFrame";f.src="map/index.html";f.allow="geolocation";f.onload=navH;$("s-map").appendChild(f);};
+window.mapLoad=function(){if($("mapFrame"))return;const f=document.createElement("iframe");f.id="mapFrame";f.src="map/index.html";f.allow="geolocation";f.onload=navH;$("s-map").appendChild(f);navH();};
 /* el mapa ocupa toda la pantalla y las pestañas quedan encima: le decimos cuánto ocupan */
 function navH(){const f=$("mapFrame"),n=document.querySelector(".nav");if(!f||!n)return;try{f.contentDocument.documentElement.style.setProperty("--nav",n.offsetHeight+"px")}catch(e){}}
 addEventListener("resize",navH);
 function mapBack(){const f=$("mapFrame");if(!f||!$("s-map").classList.contains("on"))return false;try{const w=f.contentWindow;return !!(w.mapBack&&w.mapBack())}catch(e){}return false}
 /* ---------- enlaces con el compendio y el mapa ---------- */
 function toast(t){let e=$("gtoast");if(!e){e=document.createElement("div");e.id="gtoast";e.className="h";document.body.appendChild(e)}e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1700)}
-function go(i){secIx=i;sel=null;editing=null;closeOpen();render()}
+function go(i){switchSec(i)}
 window.GNT={
   add(ref){const same=T.find(t=>t.ref&&((ref.c&&t.ref.c===ref.c)||(ref.m&&t.ref.m===ref.m)));if(same){toast("Ya está en tus tareas");return}
     const dn=window.GN?(ref.c?GN.compDone(ref.c):GN.mapDone(ref.m)):false;
