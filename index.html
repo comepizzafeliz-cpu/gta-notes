@@ -115,7 +115,10 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
 #s-comp{position:absolute;inset:0;z-index:0}
 #cCat{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:var(--navh,70px)}
 .cwrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
-.cwrap>.cv{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(var(--navh,70px) + 12px)}
+.cwrap>.cv{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(var(--navh,70px) + 12px);
+ -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - var(--navh,70px) - 170px),rgba(0,0,0,.45) 100%);mask-image:linear-gradient(180deg,#000 calc(100% - var(--navh,70px) - 170px),rgba(0,0,0,.45) 100%)}
+/* abajo: desenfoque que se desvanece hacia arriba, sin oscurecer */
+.cfb{position:absolute;left:0;right:0;bottom:0;height:calc(var(--navh,70px) + 150px);z-index:1;pointer-events:none;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);-webkit-mask-image:linear-gradient(0deg,#000 35%,transparent);mask-image:linear-gradient(0deg,#000 35%,transparent)}
 .ccard .gd{position:absolute;left:0;right:0;bottom:0;top:10%;background:linear-gradient(0deg,rgba(0,0,0,.5),rgba(0,0,0,0))}
 .ccard .fd{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(0deg,rgba(22,20,26,.9) 0%,rgba(22,20,26,.62) 42%,rgba(22,20,26,0) 100%)}
 .ccard .nm{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
@@ -150,7 +153,7 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
 .cdesc{font-size:12.5px;color:var(--tx2);padding:8px 2px 2px}
 </style>
 <section class="sec" id="s-comp">
-  <div class="cwrap" id="cGrid"><div class="cv" id="cScroll"><div class="cgrid" id="cCards"></div></div></div>
+  <div class="cwrap" id="cGrid"><div class="cv" id="cScroll"><div class="cgrid" id="cCards"></div></div><i class="cfb"></i></div>
   <div id="cCat" style="display:none;flex:1;min-height:0;flex-direction:column">
     <div class="chead"><button class="bk" id="cBack" aria-label="Volver"><svg viewBox="0 0 20 20"><path d="M13 3l-7 7 7 7"/></svg></button><span class="h" id="cTitle"></span><small id="cCnt"></small></div>
     <div class="chips" id="cChips"></div>
