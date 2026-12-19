@@ -111,6 +111,12 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
 .cgrid{display:flex;flex-direction:column;gap:10px}
 .ccard{position:relative;display:block;width:100%;aspect-ratio:16/8;overflow:hidden;background:linear-gradient(135deg,#3b1d50,#6a3a82 60%,#8f4f97);text-align:left;flex:none}
 .ccard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.chd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:6px 0 12px}
+.chd>.h{font-size:clamp(34px,10vw,44px);line-height:.9}
+.cpc{flex:none;min-width:108px;padding:8px 10px 9px;background:rgba(40,16,56,.55);text-align:right}
+.cpc b{display:block;font:800 26px/1 Head,sans-serif}
+.cpc small{display:block;font-size:11.5px;color:var(--tx2);margin-top:3px}
+.cpc i{display:block;height:3px;margin-top:6px;background:rgba(255,255,255,.2)}.cpc u{display:block;height:100%;width:0;background:#fff}
 .ccard .gd{position:absolute;left:0;right:0;bottom:0;top:10%;background:linear-gradient(0deg,rgba(0,0,0,.5),rgba(0,0,0,0))}
 .ccard .fd{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(0deg,rgba(22,20,26,.9) 0%,rgba(22,20,26,.62) 42%,rgba(22,20,26,0) 100%)}
 .ccard .nm{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
@@ -145,7 +151,7 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
 .cdesc{font-size:12.5px;color:var(--tx2);padding:8px 2px 2px}
 </style>
 <section class="sec" id="s-comp">
-  <div class="cv" id="cGrid"><div class="cgrid" id="cCards"></div></div>
+  <div class="cv" id="cGrid"><div class="chd"><span class="h">Compendio</span><div class="cpc"><b id="cPct">0%</b><small id="cTot">0 / 0</small><i><u id="cBar"></u></i></div></div><div class="cgrid" id="cCards"></div></div>
   <div id="cCat" style="display:none;flex:1;min-height:0;flex-direction:column">
     <div class="chead"><button class="bk" id="cBack" aria-label="Volver"><svg viewBox="0 0 20 20"><path d="M13 3l-7 7 7 7"/></svg></button><span class="h" id="cTitle"></span><small id="cCnt"></small></div>
     <div class="chips" id="cChips"></div>
@@ -335,7 +341,8 @@ let cur=null,ct=0,openG={};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function ids(c,ti){const r=[];(ti==null?c.tabs.map((_,i)=>i):[ti]).forEach(t=>{const T=c.tabs[t];(T.items||[]).forEach((_,i)=>r.push(`${c.k}.${t}.-.${i}`));(T.groups||[]).forEach((g,gi)=>(g.items||[]).forEach((_,i)=>r.push(`${c.k}.${t}.${gi}.${i}`)))});return r}
 const cnt=(c,t)=>{const a=ids(c,t);return[a.filter(x=>M[x]).length,a.length]};
-function grid(){
+function grid(){let A=0,B=0;C.forEach(c=>{const[a,b]=cnt(c);A+=a;B+=b});const pc=B?A/B*100:0;
+  $("cPct").textContent=(pc===0||pc>=100?Math.round(pc):pc.toLocaleString("es",{maximumFractionDigits:pc<1?2:1,minimumFractionDigits:pc<1?2:1}))+"%";$("cTot").textContent=`${A.toLocaleString("es")} / ${B.toLocaleString("es")}`;$("cBar").style.width=pc+"%";
   $("cCards").innerHTML=C.map((c,i)=>{const[a,b]=cnt(c),im=IMG[c.k];return`<button class="ccard" data-i="${i}">${im?`<img src="${im[0]}" style="object-position:${im[1]}" alt="">`:""}<i class="gd"></i><i class="fd"></i><span class="nm"><span class="h">${esc(c.n)}</span><small>${a} / ${b}</small></span><span class="pb"><i style="width:${b?a/b*100:0}%"></i></span></button>`}).join("");
 }
 const PIN='<svg viewBox="0 0 16 16"><path d="M8 15s5-5.2 5-8.6A5 5 0 0 0 3 6.4C3 9.8 8 15 8 15z"/><circle cx="8" cy="6.5" r="1.8"/></svg>',PLUS='<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>';
