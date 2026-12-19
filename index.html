@@ -151,7 +151,10 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
     <div class="cv" id="cList"></div>
   </div>
 </section>
-<style>#s-map{position:relative;margin:0 0 6px}#mapFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#549cb4}</style>
+<style>#s-map{position:absolute;inset:0;margin:0;z-index:0}
+.nav{position:relative;z-index:2;margin-top:auto}
+body.onmap .nav .tabs .tab::before{background:rgba(40,16,56,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body.onmap #bg::after{display:none}#mapFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#549cb4}</style>
 <section class="sec" id="s-map"></section>
 <nav class="nav">
   <div class="tabs" id="tabs"></div>
@@ -184,7 +187,7 @@ function render(keep){
   const TB=$("tabs");if(!TB.firstChild)TB.innerHTML=SECS.map((x,i)=>`<button class="tab h" data-i="${i}">${x[1]}</button>`).join("")+'<i class="ind"><b class="lb">'+SECS.map(x=>`<span class="h">${x[1]}</span>`).join("")+'</b></i>';
   TB.querySelectorAll(".tab").forEach((b,i)=>b.classList.toggle("on",i===secIx));
   const IN=TB.querySelector(".ind");IN.style.setProperty("--i",secIx);IN.firstChild.style.setProperty("--i",secIx);IN.className="ind i"+secIx;
-  SECS.forEach((x,i)=>$("s-"+x[0]).classList.toggle("on",i===secIx));if(secIx===2&&window.mapLoad)window.mapLoad();
+  SECS.forEach((x,i)=>$("s-"+x[0]).classList.toggle("on",i===secIx));document.body.classList.toggle("onmap",secIx===2);if(secIx===2&&window.mapLoad)window.mapLoad();
   $("filBtn").innerHTML=ICON_FIL+FIL[tab];
   const L=$("list"),v=shown();L.classList.toggle("up",UP);
   L.innerHTML=v.length?v.map(t=>`<div class="it${t.id===sel?" sel":""}${t.done?" done":""}" data-id="${t.id}"><div class="act"><button class="h" data-a="del">Eliminar</button></div><div class="fg">
@@ -258,7 +261,10 @@ document.addEventListener("keydown",e=>{if(e.target.closest("input"))return;if(e
 try{T=JSON.parse(localStorage.getItem(LS)||"[]")||[]}catch(e){T=[]}
 render();
 /* Mapa: la app Mapa Leonida va dentro de la APK (carpeta map/) y se carga al abrir la pestaña */
-window.mapLoad=function(){if($("mapFrame"))return;const f=document.createElement("iframe");f.id="mapFrame";f.src="map/index.html";f.allow="geolocation";$("s-map").appendChild(f);};
+window.mapLoad=function(){if($("mapFrame"))return;const f=document.createElement("iframe");f.id="mapFrame";f.src="map/index.html";f.allow="geolocation";f.onload=navH;$("s-map").appendChild(f);};
+/* el mapa ocupa toda la pantalla y las pestañas quedan encima: le decimos cuánto ocupan */
+function navH(){const f=$("mapFrame"),n=document.querySelector(".nav");if(!f||!n)return;try{f.contentDocument.documentElement.style.setProperty("--nav",n.offsetHeight+"px")}catch(e){}}
+addEventListener("resize",navH);
 function mapBack(){const f=$("mapFrame");if(!f||!$("s-map").classList.contains("on"))return false;try{const w=f.contentWindow;return !!(w.mapBack&&w.mapBack())}catch(e){}return false}
 /* ---------- enlaces con el compendio y el mapa ---------- */
 function toast(t){let e=$("gtoast");if(!e){e=document.createElement("div");e.id="gtoast";e.className="h";document.body.appendChild(e)}e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1700)}
