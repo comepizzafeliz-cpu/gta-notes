@@ -115,12 +115,7 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
 #s-comp{position:absolute;inset:0;z-index:0}
 #cCat{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:var(--navh,70px)}
 .cwrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
-.cwrap>.cv{padding-top:calc(96px + env(safe-area-inset-top));padding-bottom:calc(var(--navh,70px) + 40px)}
-.chd{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:calc(34px + env(safe-area-inset-top)) 16px 14px;pointer-events:none}
-.chd::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 120px);z-index:-1;background:linear-gradient(180deg,rgba(22,8,32,.9) 0%,rgba(22,8,32,.6) 50%,rgba(22,8,32,0) 100%);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
-.chd .h{font-size:clamp(28px,8vw,36px);line-height:1}
-.chd .ln{position:absolute;left:16px;right:16px;bottom:8px;height:2px;background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}
-.cfb{position:absolute;left:0;right:0;bottom:0;height:calc(var(--navh,70px) + 150px);z-index:1;pointer-events:none;background:linear-gradient(0deg,rgba(22,8,32,.85) 0%,rgba(22,8,32,.5) 45%,rgba(22,8,32,0) 100%);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);-webkit-mask-image:linear-gradient(0deg,#000 35%,transparent);mask-image:linear-gradient(0deg,#000 35%,transparent)}
+.cwrap>.cv{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(var(--navh,70px) + 12px)}
 .ccard .gd{position:absolute;left:0;right:0;bottom:0;top:10%;background:linear-gradient(0deg,rgba(0,0,0,.5),rgba(0,0,0,0))}
 .ccard .fd{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(0deg,rgba(22,20,26,.9) 0%,rgba(22,20,26,.62) 42%,rgba(22,20,26,0) 100%)}
 .ccard .nm{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
@@ -155,7 +150,7 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
 .cdesc{font-size:12.5px;color:var(--tx2);padding:8px 2px 2px}
 </style>
 <section class="sec" id="s-comp">
-  <div class="cwrap" id="cGrid"><div class="chd"><span class="h">Compendio</span><span class="h" id="cPct">0%</span><i class="ln"></i></div><div class="cv" id="cScroll"><div class="cgrid" id="cCards"></div></div><i class="cfb"></i></div>
+  <div class="cwrap" id="cGrid"><div class="cv" id="cScroll"><div class="cgrid" id="cCards"></div></div></div>
   <div id="cCat" style="display:none;flex:1;min-height:0;flex-direction:column">
     <div class="chead"><button class="bk" id="cBack" aria-label="Volver"><svg viewBox="0 0 20 20"><path d="M13 3l-7 7 7 7"/></svg></button><span class="h" id="cTitle"></span><small id="cCnt"></small></div>
     <div class="chips" id="cChips"></div>
@@ -170,7 +165,7 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
 @keyframes secOut{to{opacity:0;transform:scale(.98)}}
 /* en el compendio el desvanecido no se escala: solo aparece por opacidad; lo que hace "pop" es el contenido */
 #s-comp.in{animation:secFade .26s ease-out}#s-comp.out{animation:secFadeOut .14s ease-in forwards}
-#s-comp.in .cv,#s-comp.in #cCat,#s-comp.in .chd .h{animation:secIn .26s cubic-bezier(.2,.8,.2,1)}
+#s-comp.in .cv,#s-comp.in #cCat{animation:secIn .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes secFade{from{opacity:0}to{opacity:1}}@keyframes secFadeOut{to{opacity:0}}
 body.onmap .nav .tabs .tab::before{background:rgba(40,16,56,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 body.onmap #bg::after,body.oncomp #bg::after{display:none}#mapFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#549cb4}</style>
@@ -350,8 +345,7 @@ let cur=null,ct=0,openG={};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function ids(c,ti){const r=[];(ti==null?c.tabs.map((_,i)=>i):[ti]).forEach(t=>{const T=c.tabs[t];(T.items||[]).forEach((_,i)=>r.push(`${c.k}.${t}.-.${i}`));(T.groups||[]).forEach((g,gi)=>(g.items||[]).forEach((_,i)=>r.push(`${c.k}.${t}.${gi}.${i}`)))});return r}
 const cnt=(c,t)=>{const a=ids(c,t);return[a.filter(x=>M[x]).length,a.length]};
-function grid(){let A=0,B=0;C.forEach(c=>{const[a,b]=cnt(c);A+=a;B+=b});const pc=B?A/B*100:0;
-  $("cPct").textContent=(pc===0||pc>=100?Math.round(pc):pc.toLocaleString("es",{maximumFractionDigits:pc<1?2:1,minimumFractionDigits:pc<1?2:1}))+"%";$("cPct").title=`${A} de ${B}`;
+function grid(){
   $("cCards").innerHTML=C.map((c,i)=>{const[a,b]=cnt(c),im=IMG[c.k];return`<button class="ccard" data-i="${i}">${im?`<img src="${im[0]}" style="object-position:${im[1]}" alt="">`:""}<i class="gd"></i><i class="fd"></i><span class="nm"><span class="h">${esc(c.n)}</span><small>${a} / ${b}</small></span><span class="pb"><i style="width:${b?a/b*100:0}%"></i></span></button>`}).join("");
 }
 const PIN='<svg viewBox="0 0 16 16"><path d="M8 15s5-5.2 5-8.6A5 5 0 0 0 3 6.4C3 9.8 8 15 8 15z"/><circle cx="8" cy="6.5" r="1.8"/></svg>',PLUS='<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>';
