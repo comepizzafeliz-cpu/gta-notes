@@ -61,7 +61,9 @@ button{cursor:pointer}
 .csr{overflow:hidden}.chead .vwb#cHide{margin-right:-4px}.chead .vwb.on svg{stroke:#ff9ad5}.vmg.vk-cha .cits,.vmg.vk-col.vt-1 .cits{grid-template-columns:repeat(3,1fr);gap:7px}
 .vmg.vk-cha .ci.gt{aspect-ratio:1}.vmg.vk-col.vt-1 .ci.gt{aspect-ratio:5/7}
 .vmg.vk-cha .ci.gt .glk,.vmg.vk-col.vt-1 .ci.gt .glk{width:42%}
-.vmg.vk-col.vt-1 .ci.gt.gg .tn{font-size:12.5px;padding:18px 6px 6px;white-space:normal}.chead .ttl #cCrumb{flex:0 1000 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.chead .ttl #cTitle{min-width:min(55%,9ch)}.gresw{padding:0!important;overflow:visible}.gresw .ci{padding:10px 2px}</style>
+.vmg.vk-col.vt-1 .ci.gt.gg .tn{font-size:12.5px;padding:18px 6px 6px;white-space:normal}.chead .ttl #cCrumb{flex:0 1000 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.chead .ttl #cTitle{min-width:min(55%,9ch)}.gresw{padding:0!important;overflow:visible}.gresw .ci{padding:10px 2px}.vph{margin:18px 0 4px;padding-top:14px;border-top:1px solid var(--line)}.vph>.h{font-size:14px;letter-spacing:.04em;opacity:.8}
+.vph .b{display:flex;gap:8px;margin:8px 0 6px}.vph .b label,.vph .b button{flex:1;display:grid;place-items:center;height:40px;font-size:15px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);cursor:pointer}
+.vph small{font-size:12px;color:var(--tx2)}@media (pointer:coarse){.vph small{display:none}}</style>
 </head>
 <body>
 <div id="bg"><img src="palms.webp" alt=""></div>
@@ -480,7 +482,14 @@ const EYE=['<svg viewBox="0 0 20 20"><path d="M1.5 10S5 4 10 4s8.5 6 8.5 6-3.5 6
 const vmode=k=>{const v=VW._!=null?VW._:0;return v>=2?4:v};
 const VICO=['<svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/></svg>','<svg viewBox="0 0 20 20"><rect x="2.5" y="3" width="4" height="4"/><rect x="2.5" y="13" width="4" height="4"/><path d="M9 5h9M9 15h9"/></svg>'];
 const gico=n=>{let r="";const g=1.5,w=(16-(n-1)*g)/n;for(let i=0;i<n;i++)r+=`<rect x="${2+i*(w+g)}" y="${n===1?4:2+0}" width="${w}" height="${n===1?12:n===2?7:w}"/>`+(n>1?`<rect x="${2+i*(w+g)}" y="${n===2?11:2+w+g}" width="${w}" height="${n===2?7:w}"/>`:"");return`<svg viewBox="0 0 20 20">${r}</svg>`};
-function thumb(id){const r=GN.compItem(id);if(!r)return"";const V=(window.VEXT&&VEXT.v[id])||{},CE=(window.CEXT&&CEXT[id])||{};
+const CIMG=(()=>{try{return JSON.parse(localStorage.getItem("gn.cimg")||"{}")||{}}catch(e){return{}}})(),CURL={};
+const cimgSave=()=>{try{localStorage.setItem("gn.cimg",JSON.stringify(CIMG))}catch(e){}};
+setTimeout(()=>{const ks=Object.keys(CIMG);if(!ks.length||!GN.pins)return;Promise.all(ks.map(k=>GN.pins.photoGet(CIMG[k]).then(b=>{if(b)CURL[k]=URL.createObjectURL(b)}).catch(()=>{}))).then(()=>{if(typeof rerender==="function")rerender()})},50);
+function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),"image/jpeg",.86)};im.onerror=()=>{URL.revokeObjectURL(u);res(file)};im.src=u})}
+async function setCimg(id,file){if(!file||!/^image\//.test(file.type)||!GN.pins)return;const b=await shrink(file);const old=CIMG[id];const pid=await GN.pins.photoPut(b);CIMG[id]=pid;cimgSave();if(old)GN.pins.photoDel(old);if(CURL[id])URL.revokeObjectURL(CURL[id]);CURL[id]=URL.createObjectURL(b);
+  const S=$("vSheet");if(S.classList.contains("open")&&S.dataset.id===id){const sc=S.querySelector(".in").scrollTop;sheet(id);S.querySelector(".in").scrollTop=sc}rerender()}
+function delCimg(id){const old=CIMG[id];if(!old)return;delete CIMG[id];cimgSave();GN.pins.photoDel(old);if(CURL[id]){URL.revokeObjectURL(CURL[id]);delete CURL[id]}const S=$("vSheet");const sc=S.querySelector(".in").scrollTop;sheet(id);S.querySelector(".in").scrollTop=sc;rerender()}
+function thumb(id){if(CURL[id])return`<span class="th"><img src="${CURL[id]}" alt=""></span>`;const r=GN.compItem(id);if(!r)return"";const V=(window.VEXT&&VEXT.v[id])||{},CE=(window.CEXT&&CEXT[id])||{};
   const DM="https://media.dexerto.com/media/",Q="?width=480&quality=70&format=auto";
   const im=CE.th||V.img||r.it.img||(CE.i?(/^\d+:\d+$/.test(CE.i)||CE.i.startsWith("img/")?CE.i:DM+CE.i+Q):"")||(CE.ms?"https://map-tiles.b-cdn.net/media/gtavi/"+CE.ms:"")||`img/${r.card.k}.webp`;
   if(/^\d+:\d+$/.test(im)){const[a,b]=im.split(":").map(Number);return`<span class="th sp"><i style="background-image:url(img/sp/s${a}.webp);background-position:${(b%10)/9*100}% ${Math.floor(b/10)/9*100}%"></i></span>`}
@@ -521,7 +530,7 @@ function sheet(id){const r=GN.compItem(id);if(!r)return;const it=r.it,S=$("vShee
   const its=r.g==="-"?r.card.tabs[r.t].items:r.card.tabs[r.t].groups[+r.g].items;
   const V=(window.VEXT&&VEXT.v[id])||{},CE=(window.CEXT&&CEXT[id])||{},TK=window.VEXT?VEXT.t:{},TN=window.VEXT?VEXT.tn:{};
   const X=Object.assign({},CE,V),DM="https://media.dexerto.com/media/",DW="https://www.dexerto.com/wikis/gta-6/",Q="?width=768&quality=75&format=auto";
-  const img0=V.img||(CE.i?(/^\d+:\d+$/.test(CE.i)||CE.i.startsWith("img/")?CE.i:DM+CE.i+Q):"")||(CE.ms?"https://map-tiles.b-cdn.net/media/gtavi/"+CE.ms:"");const img=img0||`img/${r.card.k}.webp`;
+  const img0=CURL[id]||V.img||(CE.i?(/^\d+:\d+$/.test(CE.i)||CE.i.startsWith("img/")?CE.i:DM+CE.i+Q):"")||(CE.ms?"https://map-tiles.b-cdn.net/media/gtavi/"+CE.ms:"");const img=img0||`img/${r.card.k}.webp`;
   const page=V.u||(CE.u?DW+CE.u+"/":"");
   const srch="https://www.google.com/search?q="+encodeURIComponent("GTA 6 "+(it.n||"")+" "+r.card.n);
   const lnk=page?`<a class="vlink h" href="${page}" target="_blank" rel="noopener">VER EN DEXERTO ↗</a>`:`<a class="vlink h" href="${V.q||srch}" target="_blank" rel="noopener">BUSCAR EN INTERNET ↗</a>`;
@@ -535,7 +544,8 @@ function sheet(id){const r=GN.compItem(id);if(!r)return;const it=r.it,S=$("vShee
    `<div class="vb"><div class="vt"><b class="h">${esc(it.n||"Sin descubrir")}</b><small>${r.x+1} / ${its.length}</small></div><i class="vl"></i>`+
    (it.fill&&!M[id]?`<p class="vd" style="opacity:.7">Todavía no lo has descubierto.</p>`:"")+(CE.gd?`<p class="vd">${esc(CE.gd)}</p>`:"")+(it.d&&!CE.hd?`<p class="vd"${CE.gd?' style="opacity:.7;font-size:13px"':""}>${esc(it.d)}</p>`:"")+
    (()=>{const R=CE.r;if(!R)return"";const V=!!CE.rv,a=V?R.map((_,j)=>!!M[id+"~"+j]):(SUB[id]||[]),on=j=>V?a[j]:(a[j]||M[id]),n=R.filter((_,j)=>on(j)).length;return`<div class="vsec h">${V?"COMPLETABLES":"RETOS"} <small class="vrn">${n}/${R.length}</small></div><div class="vrt">`+R.map((t,j)=>{const mk=V&&GN.c2m[id+"~"+j];return`<div class="vrc${on(j)?" on":""}" data-vx="sub" data-i="${j}" role="checkbox"><i></i><span>${esc(t)}</span>${mk?`<b class="vrm" data-vx="map" data-k="${mk}" aria-label="Ver en el mapa">${PIN}</b>`:""}</div>`}).join("")+"</div>"})()+rows.map(x=>x[0]==="Taller especializado"&&TK[x[1]]?`<div class="vr tl" data-vx="map" data-k="${TK[x[1]]}"><span class="h">${x[0]}</span><b class="h">${esc(x[1])}<small>${esc(TN[x[1]])}</small></b></div>`:`<div class="vr"><span class="h">${x[0]}</span><b class="h">${esc(x[1])}</b></div>`).join("")+st+wst+lc+
-   `<div class="vx"><button class="h${M[id]?" on":""}" data-vx="ok">${M[id]?"✓ "+(r.card.k==="veh"?"Descubierto":"Hecho"):(r.card.k==="veh"?"Marcar descubierto":"Marcar hecho")}</button>${it.n?'<button class="h" data-vx="todo">+ Tareas</button>':""}</div></div>`;
+   `<div class="vx"><button class="h${M[id]?" on":""}" data-vx="ok">${M[id]?"✓ "+(r.card.k==="veh"?"Descubierto":"Hecho"):(r.card.k==="veh"?"Marcar descubierto":"Marcar hecho")}</button>${it.n?'<button class="h" data-vx="todo">+ Tareas</button>':""}</div>`+
+   `<div class="vph"><span class="h">FOTO PROPIA</span><div class="b"><label class="h">Cámara<input type="file" accept="image/*" capture="environment" data-ci="1" hidden></label><label class="h">Galería<input type="file" accept="image/*" data-ci="1" hidden></label>${CIMG[id]?'<button class="h" data-vx="cdel">Quitar</button>':""}</div><small>También puedes arrastrar una imagen a la ficha.</small></div></div>`;
   S.querySelector(".in").scrollTop=0;S.classList.add("open")}
 const closeSheet=()=>{const S=$("vSheet");if(!S.classList.contains("open"))return false;S.classList.remove("open");return true};
 /* los descubiertos de la captura del juego cuentan como marcados (solo la primera vez) */
@@ -562,8 +572,12 @@ $("cList").addEventListener("click",e=>{const gs=e.target.closest("[data-gsel]")
   GN.setComp(id,!M[id]);});
 $("vSheet").addEventListener("click",e=>{const S=$("vSheet"),x=e.target.closest("[data-vx]");
   if(!x){if(e.target===S)closeSheet();return}const id=S.dataset.id,r=GN.compItem(id);
-  if(x.dataset.vx==="x"){closeSheet();return}if(x.dataset.vx==="map"){closeSheet();GN.goMap(x.dataset.k);return}if(x.dataset.vx==="comp"){closeSheet();GNC.open(x.dataset.c);return}if(x.dataset.vx==="sub"&&(CEXT[id]||{}).rv){const j=+x.dataset.i;GN.setComp(id+"~"+j,!M[id+"~"+j]);const sc=S.querySelector(".in").scrollTop;sheet(id);S.querySelector(".in").scrollTop=sc;return}if(x.dataset.vx==="sub"){const R=(CEXT[id]||{}).r||[],j=+x.dataset.i;let a=SUB[id]||R.map(()=>!!M[id]);a[j]=!a[j];SUB[id]=a;const all=R.every((_,k)=>a[k]);if(all!==!!M[id])GN.setComp(id,all);subSave();const sc=S.querySelector(".in").scrollTop;sheet(id);S.querySelector(".in").scrollTop=sc;return}if(x.dataset.vx==="ok"){const v=!M[id];if(v)window._rev=id;setTimeout(()=>{window._rev=null},50);if((CEXT[id]||{}).rv)CEXT[id].r.forEach((_,j)=>GN.setComp(id+"~"+j,v));GN.setComp(id,v);if((CEXT[id]||{}).r){SUB[id]=CEXT[id].r.map(()=>v);subSave()}if(v)closeSheet();else sheet(id)}else GN.addTask({c:id,m:null,n:r?r.it.n:id})});
+  if(x.dataset.vx==="x"){closeSheet();return}if(x.dataset.vx==="map"){closeSheet();GN.goMap(x.dataset.k);return}if(x.dataset.vx==="comp"){closeSheet();GNC.open(x.dataset.c);return}if(x.dataset.vx==="sub"&&(CEXT[id]||{}).rv){const j=+x.dataset.i;GN.setComp(id+"~"+j,!M[id+"~"+j]);const sc=S.querySelector(".in").scrollTop;sheet(id);S.querySelector(".in").scrollTop=sc;return}if(x.dataset.vx==="sub"){const R=(CEXT[id]||{}).r||[],j=+x.dataset.i;let a=SUB[id]||R.map(()=>!!M[id]);a[j]=!a[j];SUB[id]=a;const all=R.every((_,k)=>a[k]);if(all!==!!M[id])GN.setComp(id,all);subSave();const sc=S.querySelector(".in").scrollTop;sheet(id);S.querySelector(".in").scrollTop=sc;return}if(x.dataset.vx==="cdel"){delCimg(id);return}if(x.dataset.vx==="ok"){const v=!M[id];if(v)window._rev=id;setTimeout(()=>{window._rev=null},50);if((CEXT[id]||{}).rv)CEXT[id].r.forEach((_,j)=>GN.setComp(id+"~"+j,v));GN.setComp(id,v);if((CEXT[id]||{}).r){SUB[id]=CEXT[id].r.map(()=>v);subSave()}if(v)closeSheet();else sheet(id)}else GN.addTask({c:id,m:null,n:r?r.it.n:id})});
 
+
+(()=>{const S=$("vSheet");S.addEventListener("change",e=>{const i=e.target.closest("input[data-ci]");if(!i||!i.files||!i.files[0])return;setCimg(S.dataset.id,i.files[0]);i.value=""});
+  S.addEventListener("dragover",e=>{if(S.classList.contains("open")&&e.dataTransfer&&[...e.dataTransfer.types].includes("Files"))e.preventDefault()});
+  S.addEventListener("drop",e=>{if(!S.classList.contains("open"))return;const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;e.preventDefault();setCimg(S.dataset.id,f)})})();
 /* ---------- filtro por nombre (deslizar hacia abajo arriba del todo) ---------- */
 const nrm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 window.FQ=null;const fws=()=>nrm(FQ||"").trim().split(/\s+/).filter(Boolean);
