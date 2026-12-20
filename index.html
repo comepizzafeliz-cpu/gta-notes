@@ -454,7 +454,7 @@ const PIN='<svg viewBox="0 0 16 16"><path d="M8 15s5-5.2 5-8.6A5 5 0 0 0 3 6.4C3
 const SUB=(()=>{try{return JSON.parse(localStorage.getItem("gn.sub")||"{}")||{}}catch(e){return{}}})();const subSave=()=>{try{localStorage.setItem("gn.sub",JSON.stringify(SUB))}catch(e){}};
 const subN=id=>{const R=window.CEXT&&CEXT[id]&&CEXT[id].r;if(!R)return null;if(CEXT[id].rv)return[R.filter((_,j)=>M[id+"~"+j]).length,R.length];const a=SUB[id]||[];return[R.filter((_,j)=>a[j]||M[id]).length,R.length]};
 const VW=(()=>{try{return JSON.parse(localStorage.getItem("gn.view")||"{}")||{}}catch(e){return{}}})();
-const vmode=k=>VW[k]!=null?VW[k]:(k==="cha"?1:0);
+const vmode=k=>VW._!=null?VW._:0;
 const VICO=['<svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/></svg>','<svg viewBox="0 0 20 20"><rect x="2.5" y="3" width="4" height="4"/><rect x="2.5" y="13" width="4" height="4"/><path d="M9 5h9M9 15h9"/></svg>'];
 const gico=n=>{let r="";const g=1.5,w=(16-(n-1)*g)/n;for(let i=0;i<n;i++)r+=`<rect x="${2+i*(w+g)}" y="${n===1?4:2+0}" width="${w}" height="${n===1?12:n===2?7:w}"/>`+(n>1?`<rect x="${2+i*(w+g)}" y="${n===2?11:2+w+g}" width="${w}" height="${n===2?7:w}"/>`:"");return`<svg viewBox="0 0 20 20">${r}</svg>`};
 function thumb(id){const r=GN.compItem(id);if(!r)return"";const V=(window.VEXT&&VEXT.v[id])||{},CE=(window.CEXT&&CEXT[id])||{};
@@ -524,7 +524,7 @@ function back(){closeSheet();if(gsel!=null){gsel=null;cat();$("cList").scrollTop
 $("cCards").addEventListener("click",e=>{const b=e.target.closest(".ccard");if(b)show(+b.dataset.i)});
 $("cBack").onclick=back;
 $("cChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;ct=+b.dataset.t;gsel=null;cat();$("cList").scrollTop=0;b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})});
-$("cView").addEventListener("click",()=>{const k=C[cur].k;VW[k]=(vmode(k)+1)%6;try{localStorage.setItem("gn.view",JSON.stringify(VW))}catch(e){}const st=$("cList").scrollTop;cat();$("cList").scrollTop=st});
+$("cView").addEventListener("click",()=>{const k=C[cur].k;VW._=(vmode(k)+1)%6;try{localStorage.setItem("gn.view",JSON.stringify(VW))}catch(e){}const st=$("cList").scrollTop;cat();$("cList").scrollTop=st});
 $("cList").addEventListener("click",e=>{const gs=e.target.closest("[data-gsel]");if(gs){gsel=+gs.dataset.gsel;cat();$("cList").scrollTop=0;return}const gc=e.target.closest(".gc");if(gc){gsel=+gc.dataset.gc;cat();$("cList").scrollTop=0;return}
   const gv=e.target.closest(".gv");if(gv){sheet(+gv.dataset.gv);return}
   const g=e.target.closest(".cg");if(g){openG[g.dataset.g]=!openG[g.dataset.g];g.classList.toggle("open");return}
