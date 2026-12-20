@@ -102,7 +102,7 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
 </style>
 <div class="bottom">
   <div class="meta"><div class="cnt" id="cnt"></div><div class="tools"><button class="ord h" id="filBtn"></button><button class="ord h" id="ordBtn"></button></div></div>
-  <form class="add" id="addForm" autocomplete="off"><input id="newTask" placeholder="Escribe una tarea…" maxlength="200" enterkeyhint="send"><button class="h" type="submit">Añadir</button></form>
+  <form class="add" id="addForm" autocomplete="off"><input id="newTask" placeholder="Escribe una tarea…" maxlength="200" enterkeyhint="send"><button class="pinb" type="button" id="addPin" aria-label="Añadir con ubicación en el mapa"><svg viewBox="0 0 20 20"><path d="M10 18s-5.5-5.6-5.5-9.5a5.5 5.5 0 0 1 11 0C15.5 12.4 10 18 10 18z"/><circle cx="10" cy="8.5" r="2"/></svg></button><button class="h" type="submit">Añadir</button></form>
 </div>
 </section>
 <style>
@@ -172,7 +172,7 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
 .ci .ck{flex:none;width:20px;height:20px;border:2px solid rgba(255,255,255,.85);display:grid;place-items:center}
 .ci.on .ck{background:#fff}.ci.on .ck::after{content:"";width:5px;height:10px;border:solid var(--dk);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .ci{cursor:pointer}.it .ent{color:#ff9ad5;font-weight:600}.it .ent.lk{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
-.it .tag{display:inline-block;vertical-align:2px;margin-left:8px;padding:2px 7px;font:800 11px/1.3 Head,sans-serif;text-transform:uppercase;letter-spacing:.06em;background:#fff;color:#2a1338;cursor:pointer}
+.it .tag.ad{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}.add .pinb{display:grid;place-items:center;width:30px;height:30px;flex:none}.add .pinb svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8}.it .tag{display:inline-block;vertical-align:2px;margin-left:8px;padding:2px 7px;font:800 11px/1.3 Head,sans-serif;text-transform:uppercase;letter-spacing:.06em;background:#fff;color:#2a1338;cursor:pointer}
 #gtoast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(20,10,30,.92);color:#fff;padding:8px 16px;font-size:15px;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 #gtoast.on{opacity:1}
 .ci .ib{flex:none;width:34px;height:34px;display:grid;place-items:center;margin:-6px -4px -6px 0;opacity:.8}
@@ -231,7 +231,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify(T))}catch(e){}}
 let st=null,busy=false,again=false;
 function save(){lsSave();if(!DB)return;clearTimeout(st);st=setTimeout(flush,500);}
-async function flush(){if(busy){again=true;return}busy=true;try{await DB.doc(`data/users/${UID}/notes`).set({v:1,items:T});}catch(e){}busy=false;if(again){again=false;flush();}}
+async function flush(){if(busy){again=true;return}busy=true;try{await DB.doc(`data/users/${UID}/notes`).set({v:1,items:T,pins:window.GN?GN.pins.list():[]});}catch(e){}busy=false;if(again){again=false;flush();}}
 
 const visible=()=>T.filter(t=>tab===0||(tab===1?!t.done:t.done));
 /* en pantalla: T[0] (la más reciente) queda abajo, junto al cuadro de texto */
@@ -248,7 +248,7 @@ function render(keep){
   const L=$("list"),v=shown();L.classList.toggle("up",UP);
   L.innerHTML=v.length?v.map(t=>`<div class="it${t.id===sel?" sel":""}${t.done?" done":""}" data-id="${t.id}"><div class="act"><button class="h" data-a="del">Eliminar</button></div><div class="fg">
     <button class="ck" data-a="ck" aria-label="Hecha"><i></i></button>
-    ${editing===t.id?`<input class="ed" id="ed" value="${esc(t.text)}" maxlength="200">`:t.ref?`<span class="tx" data-a="sel"><span class="ent${t.ref.c?" lk":""}"${t.ref.c?' data-a="comp"':""}>${esc(t.text)}</span>${t.ref.m?'<button class="tag" data-a="loc">Ubicación</button>':""}</span>`:`<span class="tx" data-a="sel">${esc(t.text)}</span>`}
+    ${editing===t.id?`<input class="ed" id="ed" value="${esc(t.text)}" maxlength="200">`:t.ref?`<span class="tx" data-a="sel"><span class="ent${t.ref.c?" lk":""}"${t.ref.c?' data-a="comp"':""}>${esc(t.text)}</span>${t.ref.m?'<button class="tag" data-a="loc">Ubicación</button>':t.id===sel?'<button class="tag ad" data-a="addloc">+ Ubicación</button>':""}</span>`:`<span class="tx" data-a="sel">${esc(t.text)}${t.id===sel?'<button class="tag ad" data-a="addloc">+ Ubicación</button>':""}</span>`}
     <span class="hd" data-a="drag" aria-label="Arrastrar"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="2"/><rect x="2" y="7" width="12" height="2"/><rect x="2" y="11" width="12" height="2"/></svg></span></div></div>`).join(""):`<div class="empty">${tab===2?"Todavía no has terminado nada.":tab===1?"<b>Nada sin terminar.</b> Buen trabajo.":"Escribe tu primera tarea abajo."}</div>`;
   const done=T.filter(t=>t.done).length;
   $("cnt").innerHTML=`${done} <span>/ ${T.length} hechas</span>`;
@@ -262,6 +262,8 @@ function finishEdit(){const e=$("ed");if(!e||!editing)return;const i=find(editin
 
 $("addForm").addEventListener("submit",e=>{e.preventDefault();const v=$("newTask").value.trim();if(!v)return;
   T.unshift({id:uid(),text:v,done:false,t:Date.now()});if(tab===2)tab=0;$("newTask").value="";save();render();});
+$("addPin").onclick=()=>{const v=$("newTask").value.trim();if(!v){toast("Escribe primero la tarea");$("newTask").focus();return}
+  const t={id:uid(),text:v,done:false,t:Date.now()};T.unshift(t);if(tab===2)tab=0;$("newTask").value="";save();render();GNT.pickFor(t.id)};
 /* cambio de pestaña: la actual sale con un fundido y la nueva entra con un pequeño "pop" */
 let secBusy=null;
 function switchSec(i){if(i===secIx&&!secBusy)return;const old=$("s-"+SECS[secIx][0]);sel=null;editing=null;closeOpen();
@@ -311,6 +313,7 @@ $("list").addEventListener("click",e=>{
   if(openRow){closeOpen();return}
   if(a==="ck"){T[i].done=!T[i].done;const r=T[i].ref;if(r&&window.GN){r.c?GN.setComp(r.c,T[i].done):GN.setMap(r.m,T[i].done)}save();render(true);return}
   if(a==="loc"&&T[i].ref){GNT.goMap(T[i].ref.m);return}
+  if(a==="addloc"){GNT.pickFor(id);return}
   if(a==="comp"&&T[i].ref&&T[i].ref.c){GNT.goComp(T[i].ref.c);return}
   if(a==="drag"||e.target.id==="ed")return;
   if(sel===id){editing=id;render(true);return}
@@ -339,7 +342,15 @@ window.GNT={
     const dn=window.GN?(ref.c?GN.compDone(ref.c):GN.mapDone(ref.m)):false;
     T.unshift({id:uid(),text:ref.n,done:dn,t:Date.now(),ref:{c:ref.c||null,m:ref.m||null}});save();render(true);toast("Agregado a tareas")},
   goMap(k){if(!k)return;go(2);let n=0;const tick=()=>{const f=$("mapFrame"),w=f&&f.contentWindow;if(w&&w.focusKey){w.focusKey(k);return}if(++n<80)setTimeout(tick,100)};tick()},
-  goComp(id){go(1);if(window.GNC)GNC.open(id)}};
+  goComp(id){go(1);if(window.GNC)GNC.open(id)},
+  hasRef:k=>T.some(t=>t.ref&&t.ref.m===k),
+  showRef(k){const t=T.find(t=>t.ref&&t.ref.m===k);if(!t)return;go(0);tab=0;sel=t.id;setTimeout(()=>{render(true);const r=document.querySelector(`.it[data-id="${t.id}"]`);if(r)r.scrollIntoView({block:"center"})},200)},
+  unlinkPin(k){let ch=false;T.forEach(t=>{if(t.ref&&t.ref.m===k){t.ref.m=null;if(!t.ref.c)delete t.ref;ch=true}});if(ch){save();render(true)}},
+  pinRenamed(k,old,n){let ch=false;T.forEach(t=>{if(t.ref&&t.ref.m===k&&t.text===old){t.text=n;ch=true}});if(ch){save();render(true)}},
+  /* elegir una ubicación en el mapa para una tarea */
+  pickFor(id){const t=T.find(x=>x.id===id);if(!t)return;go(2);let n=0;const tick=()=>{const f=$("mapFrame"),w=f&&f.contentWindow;if(w&&w.pickLoc){w.pickLoc({n:t.text,task:id});return}if(++n<100)setTimeout(tick,100)};setTimeout(tick,200)},
+  linkPin(id,k){const t=T.find(x=>x.id===id);if(!t)return;t.ref=Object.assign({c:null},t.ref||{},{m:k});t.done=window.GN?GN.mapDone(k)||!!t.done:t.done;if(t.done&&window.GN)GN.setMap(k,true);save();sel=id;go(0);setTimeout(()=>toast("Ubicación agregada"),300)},
+  cloud(){save()}};
 addEventListener("DOMContentLoaded",()=>{if(!window.GN)return;
   const sync=()=>{let ch=false;T.forEach(t=>{if(!t.ref)return;const d=t.ref.c?GN.compDone(t.ref.c):GN.mapDone(t.ref.m);if(!!t.done!==d){t.done=d;ch=true}});if(ch){save();render(true)}};
   sync();GN.on(sync)});
@@ -347,7 +358,7 @@ window.appBack=function(){if(mapBack())return true;if(editing){editing=null;rend
 (async()=>{if(!window.claude||!window.claude.use)return;try{
   const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!user)return;const id=await user.id();if(!id)return;DB=db;UID=id;
   const s=await db.doc(`data/users/${id}/notes`).get();
-  if(s.exists){T=(s.data().items||[]).map(x=>Object.assign({},x));lsSave();render();}else if(T.length)flush();
+  if(s.exists){T=(s.data().items||[]).map(x=>Object.assign({},x));lsSave();if(window.GN)GN.pins.merge(s.data().pins);render();}else if(T.length)flush();
 }catch(e){}})();
 }
 </script>
@@ -370,7 +381,23 @@ window.GN=(function(){
     sv();fns.forEach(f=>{try{f({c,m,v})}catch(e){}})}
   function compItem(id){const[k,t,g,x]=id.split("."),ci=C.findIndex(c=>c.k===k);if(ci<0)return null;const T=C[ci].tabs[+t];if(!T)return null;
     const its=g==="-"?T.items:(T.groups[+g]||{}).items;const it=its&&its[+x];return it?{ci,t:+t,g,x:+x,it,card:C[ci]}:null}
-  return{M,MD,c2m,m2c,compItem,
+  /* marcadores personalizados (datos en este dispositivo) y sus fotos (IndexedDB) */
+  const PK="gn.pins";let PINS=[];try{PINS=JSON.parse(localStorage.getItem(PK)||"[]")||[]}catch(e){}
+  const pfn=[],pemit=()=>pfn.forEach(f=>{try{f()}catch(e){}});
+  const psv=()=>{try{localStorage.setItem(PK,JSON.stringify(PINS))}catch(e){}if(window.GNT&&GNT.cloud)GNT.cloud()};
+  let idb=null;const odb=()=>idb||(idb=new Promise((res,rej)=>{const r=indexedDB.open("gn-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("p");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const ptx=(m,f)=>odb().then(d=>new Promise((res,rej)=>{const t=d.transaction("p",m),q=f(t.objectStore("p"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+  const pins={list:()=>PINS,get:k=>PINS.find(p=>p.k===k)||null,
+    save(p){const i=PINS.findIndex(x=>x.k===p.k);if(i<0)PINS.push(p);else PINS[i]=p;psv();pemit()},
+    del(k){const p=PINS.find(x=>x.k===k);if(!p)return;PINS=PINS.filter(x=>x.k!==k);(p.ph||[]).forEach(id=>ptx("readwrite",s=>s.delete(id)).catch(()=>{}));
+      delete MD[k];sv();psv();if(window.GNT&&GNT.unlinkPin)GNT.unlinkPin(k);pemit()},
+    merge(arr){if(!Array.isArray(arr))return;let ch=false;arr.forEach(p=>{if(p&&p.k&&!PINS.some(x=>x.k===p.k)){PINS.push(p);ch=true}});if(ch){psv();pemit()}},
+    on:f=>pfn.push(f),
+    photoPut:blob=>{const id="ph_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);return ptx("readwrite",s=>s.put(blob,id)).then(()=>id)},
+    photoGet:id=>ptx("readonly",s=>s.get(id)),
+    photoDel:id=>ptx("readwrite",s=>s.delete(id)).catch(()=>{})};
+  return{M,MD,c2m,m2c,compItem,pins,
+    hasTask:k=>!!(window.GNT&&GNT.hasRef&&GNT.hasRef(k)),linkTask:(id,k)=>window.GNT&&GNT.linkPin(id,k),pinRenamed:(k,o,n)=>window.GNT&&GNT.pinRenamed(k,o,n),showTask:k=>window.GNT&&GNT.showRef&&GNT.showRef(k),
     compDone:id=>!!M[id],mapDone:k=>!!MD[k],
     setComp:(id,v)=>set(id,null,v),setMap:(k,v)=>set(null,k,v),
     on:f=>fns.push(f),
