@@ -435,7 +435,7 @@ const SUB=(()=>{try{return JSON.parse(localStorage.getItem("gn.sub")||"{}")||{}}
 const subN=id=>{const R=window.CEXT&&CEXT[id]&&CEXT[id].r;if(!R)return null;if(CEXT[id].rv)return[R.filter((_,j)=>M[id+"~"+j]).length,R.length];const a=SUB[id]||[];return[R.filter((_,j)=>a[j]||M[id]).length,R.length]};
 function item(id,it){const m=GN.c2m[id],fi=true;return`<div class="ci${M[id]?" on":""}${fi?" fi":""}${it.lock&&!it.n?" lk0":""}" data-id="${id}" role="button" tabindex="0"><i class="ck" data-x="ck"></i>${(()=>{const t=window.CEXT&&CEXT[id]&&CEXT[id].th;return t?`<img class="cth" src="${t}" alt="" loading="lazy">`:""})()}<span class="tx"><b>${esc(it.n||"Sin descubrir")}</b>${(()=>{const CEi=window.CEXT&&CEXT[id]||{},sn=subN(id);const s0=CEi.rv?"":((CEi.hd?"":it.d)||CEi.dd||""),sub=s0+(sn?`${s0?" · ":""}${sn[0]}/${sn[1]}${CEi.rv?" completados":" retos"}`:"")||(it.fill?[it.es,it.ep,it.ta].filter(Boolean).map(v=>v.charAt(0)+v.slice(1).toLowerCase()).join(" · "):"");return sub?`<span>${esc(sub)}</span>`:""})()}</span>${m?`<b class="ib" data-x="map" aria-label="Ver en el mapa">${PIN}</b>`:""}<b class="ib" data-x="todo" aria-label="Agregar a tareas">${PLUS}</b></div>`}
 function cat(){
-  const c=C[cur],T=c.tabs[ct];const[a,b]=cnt(c);
+  const c=C[cur],T=c.tabs[ct];const[a,b]=c.k==="ani"?cnt(c,ct):cnt(c);
   $("cTitle").textContent=c.n;$("cCnt").textContent=`${a} / ${b}`;$("cCrumb").textContent="";
   $("cChips").style.display=c.tabs.length>1?"":"none";
   $("cChips").innerHTML=c.tabs.map((t,i)=>`<button class="chip h${i===ct?" on":""}" data-t="${i}">${esc(t.n)}</button>`).join("");
