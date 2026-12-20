@@ -32,21 +32,15 @@ button{cursor:pointer}
 .ci .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ci .th.sp i{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);aspect-ratio:16/9;background-size:1000% 1000%;background-repeat:no-repeat;background-color:#ece7f1}
 .vm1 .ci .th{width:44px;height:44px;border-radius:6px}
-.vmg .cgi,.vmg .cits{display:grid;gap:8px;padding:8px 0 12px}
-.vm2 .cgi,.vm2 .cits{grid-template-columns:repeat(4,1fr)}.vm3 .cgi,.vm3 .cits{grid-template-columns:repeat(3,1fr)}.vm4 .cgi,.vm4 .cits{grid-template-columns:repeat(2,1fr)}.vm5 .cgi,.vm5 .cits{grid-template-columns:1fr}
-.vmg .ci{position:relative;display:block;padding:0;border:0;aspect-ratio:1;overflow:hidden;background:linear-gradient(135deg,#3b1d50,#6a3a82 60%,#8f4f97)}
-.vm4 .ci{aspect-ratio:4/3}.vm5 .ci{aspect-ratio:16/9}
-.vmg .ci .th{position:absolute;inset:0;width:auto;height:auto;border-radius:0}
-.vmg .ci::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(0deg,rgba(22,20,26,.92) 0%,rgba(22,20,26,.55) 45%,rgba(22,20,26,0) 100%);pointer-events:none}
-.vmg .ci .tx{position:absolute;left:8px;right:8px;bottom:7px;z-index:2}
-.vmg .ci .tx b{font-size:13px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.vm2 .ci .tx b{font-size:10.5px}.vm2 .ci .tx{left:5px;right:5px;bottom:5px}.vm5 .ci .tx b,.vm4 .ci .tx b{font-size:15px}
-.vmg .ci .tx span{display:none}.vm4 .ci .tx span,.vm5 .ci .tx span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vmg .ci .ck{position:absolute;top:7px;left:7px;z-index:3;background:rgba(0,0,0,.35)}.vmg .ci.on .ck{background:#fff}.vm2 .ci .ck{width:16px;height:16px;top:4px;left:4px}
-.vmg .ci .ck::before{left:-8px;top:-8px;right:-10px;bottom:-10px}
-.vmg .ci .ib{position:absolute;top:2px;z-index:3;margin:0;width:32px;height:32px;background:none}.vmg .ci .ib[data-x="todo"]{right:2px}.vmg .ci .ib[data-x="map"]{right:30px}
-.vm2 .ci .ib,.vm3 .ci .ib[data-x="map"]{display:none}
-.vmg .ci.on .th{opacity:.45}.vmg .ci.on .tx b{opacity:.75}
+.vmg .cgi,.vmg .cits{display:grid;gap:7px;padding:8px 0 14px}
+.vm2 .cgi,.vm2 .cits{grid-template-columns:repeat(4,1fr);gap:5px}.vm3 .cgi,.vm3 .cits{grid-template-columns:repeat(3,1fr)}.vm4 .cgi,.vm4 .cits{grid-template-columns:repeat(2,1fr);gap:9px}.vm5 .cgi,.vm5 .cits{grid-template-columns:1fr;gap:10px}
+.ci.gt{position:relative;display:grid;place-items:center;padding:0;border:0;aspect-ratio:16/9;overflow:hidden;background:#3b1a6d;-webkit-tap-highlight-color:transparent;user-select:none}
+.ci.gt .glk{width:30%;max-width:62px;height:auto}
+.ci.gt.on{background:#1d1426;box-shadow:inset 0 0 0 1px rgba(236,226,246,.55)}
+.ci.gt .th{position:absolute;inset:0;width:auto;height:auto;border-radius:0;z-index:0}
+.ci.gt .tn{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:14px 8px 6px;font-size:12px;font-weight:500;line-height:1.15;color:#fff;background:linear-gradient(0deg,rgba(18,12,24,.78),rgba(18,12,24,0));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.vm2 .ci.gt .tn{font-size:9px;padding:10px 4px 3px}.vm4 .ci.gt .tn{font-size:13.5px}.vm5 .ci.gt .tn{font-size:16px;padding:22px 12px 9px}
+.ci.gt:active{box-shadow:inset 0 0 0 2px #fff}
 </style>
 </head>
 <body>
@@ -462,7 +456,8 @@ function thumb(id){const r=GN.compItem(id);if(!r)return"";const V=(window.VEXT&&
   const im=CE.th||V.img||r.it.img||(CE.i?(/^\d+:\d+$/.test(CE.i)||CE.i.startsWith("img/")?CE.i:DM+CE.i+Q):"")||(CE.ms?"https://map-tiles.b-cdn.net/media/gtavi/"+CE.ms:"")||`img/${r.card.k}.webp`;
   if(/^\d+:\d+$/.test(im)){const[a,b]=im.split(":").map(Number);return`<span class="th sp"><i style="background-image:url(img/sp/s${a}.webp);background-position:${(b%10)/9*100}% ${Math.floor(b/10)/9*100}%"></i></span>`}
   return`<span class="th"><img src="${im}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='img/${r.card.k}.webp';this.onerror=null"></span>`}
-function item(id,it){const m=GN.c2m[id],fi=true;return`<div class="ci${M[id]?" on":""}${fi?" fi":""}${it.lock&&!it.n?" lk0":""}" data-id="${id}" role="button" tabindex="0"><i class="ck" data-x="ck"></i>${vmode(id.split(".")[0])?thumb(id):""}<span class="tx"><b>${esc(it.n||"Sin descubrir")}</b>${(()=>{const CEi=window.CEXT&&CEXT[id]||{},sn=subN(id);const s0=CEi.rv?"":((CEi.hd?"":it.d)||CEi.dd||""),sub=s0+(sn?`${s0?" · ":""}${sn[0]}/${sn[1]}${CEi.rv?" completados":" retos"}`:"")||(it.fill?[it.es,it.ep,it.ta].filter(Boolean).map(v=>v.charAt(0)+v.slice(1).toLowerCase()).join(" · "):"");return sub?`<span>${esc(sub)}</span>`:""})()}</span>${m?`<b class="ib" data-x="map" aria-label="Ver en el mapa">${PIN}</b>`:""}<b class="ib" data-x="todo" aria-label="Agregar a tareas">${PLUS}</b></div>`}
+const GLK='<svg class="glk" viewBox="0 0 40 40"><path d="M20 3.5L36.5 20 20 36.5 3.5 20z" fill="none" stroke="#e4d9f0" stroke-width="1.3"/><path d="M15.6 19.2v-3.4a4.4 4.4 0 0 1 8.8 0v3.4" fill="none" stroke="#d9cbea" stroke-width="2.1"/><rect x="13.6" y="18.6" width="12.8" height="10.4" rx="1.3" fill="#d9cbea"/><rect x="19.35" y="21.4" width="1.3" height="4.2" fill="#3a1a6c"/></svg>';
+function item(id,it){const m=GN.c2m[id],fi=true;if(vmode(id.split(".")[0])>=2)return M[id]?`<div class="ci gt on" data-id="${id}" role="button">${thumb(id)}<span class="tn">${esc(it.n||"")}</span></div>`:`<div class="ci gt" data-id="${id}" role="button" aria-label="${esc(it.n||"")}">${GLK}</div>`;return`<div class="ci${M[id]?" on":""}${fi?" fi":""}${it.lock&&!it.n?" lk0":""}" data-id="${id}" role="button" tabindex="0"><i class="ck" data-x="ck"></i>${vmode(id.split(".")[0])?thumb(id):""}<span class="tx"><b>${esc(it.n||"Sin descubrir")}</b>${(()=>{const CEi=window.CEXT&&CEXT[id]||{},sn=subN(id);const s0=CEi.rv?"":((CEi.hd?"":it.d)||CEi.dd||""),sub=s0+(sn?`${s0?" · ":""}${sn[0]}/${sn[1]}${CEi.rv?" completados":" retos"}`:"")||(it.fill?[it.es,it.ep,it.ta].filter(Boolean).map(v=>v.charAt(0)+v.slice(1).toLowerCase()).join(" · "):"");return sub?`<span>${esc(sub)}</span>`:""})()}</span>${m?`<b class="ib" data-x="map" aria-label="Ver en el mapa">${PIN}</b>`:""}<b class="ib" data-x="todo" aria-label="Agregar a tareas">${PLUS}</b></div>`}
 function cat(){
   const c=C[cur],T=c.tabs[ct];const[a,b]=c.k==="ani"?cnt(c,ct):cnt(c);
   $("cTitle").textContent=c.n;$("cCnt").textContent=`${a} / ${b}`;$("cCrumb").textContent="";
@@ -524,6 +519,7 @@ $("cList").addEventListener("click",e=>{const gc=e.target.closest(".gc");if(gc){
   const gv=e.target.closest(".gv");if(gv){sheet(+gv.dataset.gv);return}
   const g=e.target.closest(".cg");if(g){openG[g.dataset.g]=!openG[g.dataset.g];g.classList.toggle("open");return}
   const it=e.target.closest(".ci");if(!it)return;const id=it.dataset.id,x=e.target.closest("[data-x]");
+  if(it.classList.contains("gt")){if(window._gtT&&window._gtI===id){clearTimeout(window._gtT);window._gtT=null;GN.setComp(id,!M[id]);return}clearTimeout(window._gtT);window._gtI=id;window._gtT=setTimeout(()=>{window._gtT=null;sheet(id)},280);return}
   if(x&&x.dataset.x==="map"){GN.goMap(GN.c2m[id]);return}
   if(x&&x.dataset.x==="todo"){const ci=GN.compItem(id);GN.addTask({c:id,m:GN.c2m[id]||null,n:ci?ci.it.n:id});return}
   if(it.classList.contains("fi")&&!(x&&x.dataset.x==="ck")){sheet(id);return}
