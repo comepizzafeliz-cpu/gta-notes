@@ -55,7 +55,10 @@ button{cursor:pointer}
 .shd{font-size:13px;letter-spacing:.05em;color:var(--tx2);padding:16px 2px 4px;border-bottom:1px solid var(--line)}
 .shint{color:var(--tx2);font-size:14px;line-height:1.45;padding:14px 4px}
 .pullh{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translate(-50%,0);z-index:30;display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(20,10,30,.85);font-size:14px;opacity:0;pointer-events:none;transition:background .15s}
-.pullh.go{background:#fff;color:var(--dk)}.pullh.go svg{stroke:var(--dk)}#cGrid>.csr{margin-top:calc(14px + env(safe-area-inset-top));flex:none}#cGrid>.csr+.cv{padding-top:10px}</style>
+.pullh.go{background:#fff;color:var(--dk)}.pullh.go svg{stroke:var(--dk)}#cGrid>.csr{margin-top:calc(14px + env(safe-area-inset-top));flex:none}#cGrid>.csr+.cv{padding-top:10px}.csr.in{animation:csrIn .32s cubic-bezier(.2,.8,.2,1)}.csr.out{animation:csrOut .24s ease-in forwards}
+@keyframes csrIn{0%{max-height:0;height:0;opacity:0;margin-bottom:0;transform:translateY(-8px)}60%{opacity:1}100%{max-height:44px;height:44px;opacity:1;transform:none}}
+@keyframes csrOut{0%{max-height:44px;height:44px;opacity:1}100%{max-height:0;height:0;opacity:0;margin-bottom:0;transform:translateY(-8px)}}
+.csr{overflow:hidden}.chead .vwb#cHide{margin-right:-4px}.chead .vwb.on svg{stroke:#ff9ad5}</style>
 </head>
 <body>
 <div id="bg"><img src="palms.webp" alt=""></div>
@@ -221,7 +224,7 @@ h1{margin:0;font-size:clamp(30px,8.5vw,44px)}
   <div class="pullh" id="pullH"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><span>Suelta para filtrar</span></div>
   <div class="cwrap" id="cGrid"><div class="cv" id="cScroll"><div class="cgrid" id="cCards"></div></div></div>
   <div id="cCat" style="display:none;flex:1;min-height:0;flex-direction:column">
-    <div class="chead"><button class="bk" id="cBack" aria-label="Volver"><svg viewBox="0 0 20 20"><path d="M13 3l-7 7 7 7"/></svg></button><span class="ttl"><small class="h" id="cCrumb"></small><span class="h" id="cTitle"></span></span><small id="cCnt"></small><button class="vwb" id="cView" aria-label="Cambiar vista"></button></div>
+    <div class="chead"><button class="bk" id="cBack" aria-label="Volver"><svg viewBox="0 0 20 20"><path d="M13 3l-7 7 7 7"/></svg></button><span class="ttl"><small class="h" id="cCrumb"></small><span class="h" id="cTitle"></span></span><small id="cCnt"></small><button class="vwb" id="cHide" aria-label="Ocultar completados"></button><button class="vwb" id="cView" aria-label="Cambiar vista"></button></div>
     <div class="csr" id="cSrch" style="display:none"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><input id="cQ" type="search" placeholder="Filtrar por nombre…" autocomplete="off" enterkeyhint="search"><button id="cQx" aria-label="Cerrar búsqueda">×</button></div>
     <div class="chips" id="cChips"></div>
     <div class="cv" id="cList"></div>
@@ -464,7 +467,9 @@ const PIN='<svg viewBox="0 0 16 16"><path d="M8 15s5-5.2 5-8.6A5 5 0 0 0 3 6.4C3
 const SUB=(()=>{try{return JSON.parse(localStorage.getItem("gn.sub")||"{}")||{}}catch(e){return{}}})();const subSave=()=>{try{localStorage.setItem("gn.sub",JSON.stringify(SUB))}catch(e){}};
 const subN=id=>{const R=window.CEXT&&CEXT[id]&&CEXT[id].r;if(!R)return null;if(CEXT[id].rv)return[R.filter((_,j)=>M[id+"~"+j]).length,R.length];const a=SUB[id]||[];return[R.filter((_,j)=>a[j]||M[id]).length,R.length]};
 const VW=(()=>{try{return JSON.parse(localStorage.getItem("gn.view")||"{}")||{}}catch(e){return{}}})();
-const vmode=k=>VW._!=null?VW._:0;
+window.HIDE=(()=>{try{return localStorage.getItem("gn.hide")==="1"}catch(e){return false}})();
+const EYE=['<svg viewBox="0 0 20 20"><path d="M1.5 10S5 4 10 4s8.5 6 8.5 6-3.5 6-8.5 6S1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.6"/></svg>','<svg viewBox="0 0 20 20"><path d="M1.5 10S5 4 10 4s8.5 6 8.5 6-3.5 6-8.5 6S1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.6"/><path d="M3 17L17 3"/></svg>'];
+const vmode=k=>{const v=VW._!=null?VW._:0;return v>=2?4:v};
 const VICO=['<svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/></svg>','<svg viewBox="0 0 20 20"><rect x="2.5" y="3" width="4" height="4"/><rect x="2.5" y="13" width="4" height="4"/><path d="M9 5h9M9 15h9"/></svg>'];
 const gico=n=>{let r="";const g=1.5,w=(16-(n-1)*g)/n;for(let i=0;i<n;i++)r+=`<rect x="${2+i*(w+g)}" y="${n===1?4:2+0}" width="${w}" height="${n===1?12:n===2?7:w}"/>`+(n>1?`<rect x="${2+i*(w+g)}" y="${n===2?11:2+w+g}" width="${w}" height="${n===2?7:w}"/>`:"");return`<svg viewBox="0 0 20 20">${r}</svg>`};
 function thumb(id){const r=GN.compItem(id);if(!r)return"";const V=(window.VEXT&&VEXT.v[id])||{},CE=(window.CEXT&&CEXT[id])||{};
@@ -473,17 +478,17 @@ function thumb(id){const r=GN.compItem(id);if(!r)return"";const V=(window.VEXT&&
   if(/^\d+:\d+$/.test(im)){const[a,b]=im.split(":").map(Number);return`<span class="th sp"><i style="background-image:url(img/sp/s${a}.webp);background-position:${(b%10)/9*100}% ${Math.floor(b/10)/9*100}%"></i></span>`}
   return`<span class="th"><img src="${im}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='img/${r.card.k}.webp';this.onerror=null"></span>`}
 const GLK='<svg class="glk" viewBox="0 0 40 40"><path d="M20 3.5L36.5 20 20 36.5 3.5 20z" fill="none" stroke="#e4d9f0" stroke-width="1.3"/><path d="M15.6 19.2v-3.4a4.4 4.4 0 0 1 8.8 0v3.4" fill="none" stroke="#d9cbea" stroke-width="2.1"/><rect x="13.6" y="18.6" width="12.8" height="10.4" rx="1.3" fill="#d9cbea"/><rect x="19.35" y="21.4" width="1.3" height="4.2" fill="#3a1a6c"/></svg>';
-function item(id,it){const m=GN.c2m[id],fi=true;if(vmode(id.split(".")[0])>=2)return M[id]?`<div class="ci gt on${window._rev===id?" rev":""}" data-id="${id}" role="button">${thumb(id)}<span class="tn">${esc(it.n||"")}</span></div>`:`<div class="ci gt" data-id="${id}" role="button" aria-label="${esc(it.n||"")}">${GLK}</div>`;return`<div class="ci${M[id]?" on":""}${fi?" fi":""}${it.lock&&!it.n?" lk0":""}" data-id="${id}" role="button" tabindex="0"><i class="ck" data-x="ck"></i>${vmode(id.split(".")[0])?thumb(id):""}<span class="tx"><b>${esc(it.n||"Sin descubrir")}</b>${(()=>{const CEi=window.CEXT&&CEXT[id]||{},sn=subN(id);const s0=CEi.rv?"":((CEi.hd?"":it.d)||CEi.dd||""),sub=s0+(sn?`${s0?" · ":""}${sn[0]}/${sn[1]}${CEi.rv?" completados":" retos"}`:"")||(it.fill?[it.es,it.ep,it.ta].filter(Boolean).map(v=>v.charAt(0)+v.slice(1).toLowerCase()).join(" · "):"");return sub?`<span>${esc(sub)}</span>`:""})()}</span>${m?`<b class="ib" data-x="map" aria-label="Ver en el mapa">${PIN}</b>`:""}<b class="ib" data-x="todo" aria-label="Agregar a tareas">${PLUS}</b></div>`}
+function item(id,it){if(HIDE&&M[id])return"";const m=GN.c2m[id],fi=true;if(vmode(id.split(".")[0])>=2)return M[id]?`<div class="ci gt on${window._rev===id?" rev":""}" data-id="${id}" role="button">${thumb(id)}<span class="tn">${esc(it.n||"")}</span></div>`:`<div class="ci gt" data-id="${id}" role="button" aria-label="${esc(it.n||"")}">${GLK}</div>`;return`<div class="ci${M[id]?" on":""}${fi?" fi":""}${it.lock&&!it.n?" lk0":""}" data-id="${id}" role="button" tabindex="0"><i class="ck" data-x="ck"></i>${vmode(id.split(".")[0])?thumb(id):""}<span class="tx"><b>${esc(it.n||"Sin descubrir")}</b>${(()=>{const CEi=window.CEXT&&CEXT[id]||{},sn=subN(id);const s0=CEi.rv?"":((CEi.hd?"":it.d)||CEi.dd||""),sub=s0+(sn?`${s0?" · ":""}${sn[0]}/${sn[1]}${CEi.rv?" completados":" retos"}`:"")||(it.fill?[it.es,it.ep,it.ta].filter(Boolean).map(v=>v.charAt(0)+v.slice(1).toLowerCase()).join(" · "):"");return sub?`<span>${esc(sub)}</span>`:""})()}</span>${m?`<b class="ib" data-x="map" aria-label="Ver en el mapa">${PIN}</b>`:""}<b class="ib" data-x="todo" aria-label="Agregar a tareas">${PLUS}</b></div>`}
 function cat(){
   const c=C[cur],T=c.tabs[ct];const[a,b]=c.k==="ani"?cnt(c,ct):cnt(c);
   $("cTitle").textContent=c.n;$("cCnt").textContent=`${a} / ${b}`;$("cCrumb").textContent="";
   $("cChips").style.display=c.tabs.length>1?"":"none";
   $("cChips").innerHTML=c.tabs.map((t,i)=>`<button class="chip h${i===ct?" on":""}" data-t="${i}">${esc(t.n)}</button>`).join("");
   if(T.gal){gallery(c,T);return}
-  let h="";const vm=vmode(c.k),L=$("cList");L.className="cv vm"+vm+(vm>=2?" vmg":"");$("cView").style.display="";$("cView").innerHTML=vm<2?VICO[vm]:gico(6-vm);
+  let h="";const vm=vmode(c.k),L=$("cList");L.className="cv vm"+vm+(vm>=2?" vmg":"");$("cView").style.display="";$("cView").innerHTML=vm<2?VICO[vm]:gico(2);$("cHide").style.display="";$("cHide").innerHTML=EYE[HIDE?1:0];$("cHide").classList.toggle("on",HIDE);
   if(T.groups&&gsel!=null&&T.groups[gsel]){const g=T.groups[gsel],ii=g.items.map((_,i)=>`${c.k}.${ct}.${gsel}.${i}`),d=ii.filter(x=>M[x]).length;
     $("cChips").style.display="none";$("cCrumb").textContent=c.n+" /";$("cTitle").textContent=g.n;$("cCnt").textContent=`${d} / ${ii.length}`;
-    const gm=FQ!=null&&fmatch(g.n),fx=g.items.map((it,i)=>gm||fitem(ii[i],it)?item(ii[i],it):"").join("");L.innerHTML=(g.desc&&FQ==null?`<div class="cdesc">${esc(g.desc)}</div>`:"")+(fx?'<div class="cits">'+fx+'</div>':'<p class="shint">Sin resultados.</p>');return}
+    const gm=FQ!=null&&fmatch(g.n),fx=g.items.map((it,i)=>gm||fitem(ii[i],it)?item(ii[i],it):"").join("");L.innerHTML=(g.desc&&FQ==null?`<div class="cdesc">${esc(g.desc)}</div>`:"")+(fx?'<div class="cits">'+fx+'</div>':`<p class="shint">${FQ!=null?"Sin resultados.":"Todo completado."}</p>`);return}
   (T.groups||[]).forEach((g,gi)=>{const ii=(g.items||[]).map((_,i)=>`${c.k}.${ct}.${gi}.${i}`),d=ii.filter(x=>M[x]).length;
     if(g.one){if(fitem(ii[0],g.items[0]))h+=item(ii[0],g.items[0]);return}
     if(FQ!=null&&!fmatch(g.n)&&!g.items.some((it,i)=>fitem(ii[i],it)))return;
@@ -491,12 +496,12 @@ function cat(){
     h+=`<button class="cg" data-gsel="${gi}"><span class="h">${esc(g.n)}</span><small>${d} / ${ii.length}</small><svg viewBox="0 0 14 14"><path d="M5 2l5 5-5 5"/></svg></button>`});
   if(h)h='<div class="cits">'+h+'</div>';
   if((T.items||[]).length){const fx=T.items.map((it,i)=>fitem(`${c.k}.${ct}.-.${i}`,it)?item(`${c.k}.${ct}.-.${i}`,it):"").join("");if(fx)h+='<div class="cits">'+fx+'</div>'}
-  L.innerHTML=h||(FQ!=null?'<p class="shint">Sin resultados en esta pestaña.</p>':"");
+  L.innerHTML=h||(FQ!=null?'<p class="shint">Sin resultados en esta pestaña.</p>':HIDE?'<p class="shint">Todo completado en esta pestaña.</p>':"");
 }
 /* ---------- galería estilo menú del juego (Vehículos › Coches) ---------- */
 let gsel=null;const LOCK='<i class="lk"><svg viewBox="0 0 24 24"><path d="M12 2l10 10-10 10L2 12z"/><rect x="9" y="11" width="6" height="5" rx=".6"/><path d="M10 11V9.5a2 2 0 0 1 4 0V11"/></svg></i>';
 const STACK='<i class="stk"><svg viewBox="0 0 16 16"><rect x="5" y="2" width="9" height="7"/><path d="M3 4.5V11h8.5"/><path d="M1 7v6.5h8"/></svg></i>';
-function gallery(c,T){const L=$("cList");L.className="cv";$("cView").style.display="none";
+function gallery(c,T){const L=$("cList");L.className="cv";$("cView").style.display="none";$("cHide").style.display="none";
   if(gsel==null){$("cChips").style.display="";
     L.innerHTML='<div class="gcat">'+T.groups.map((g,gi)=>{const ii=g.items.map((_,i)=>`${c.k}.${ct}.${gi}.${i}`),d=ii.filter(x=>M[x]).length;
       return`<button class="gc" data-gc="${gi}"><span class="im"><img src="${g.img}" alt="" loading="lazy">${STACK}</span><span class="tl"><b class="h">${esc(g.n)}</b><small>${d} / ${ii.length}</small></span></button>`}).join("")+'</div>';return}
@@ -536,7 +541,8 @@ function back(){closeSheet();if(gsel!=null){gsel=null;cat();$("cList").scrollTop
 $("cCards").addEventListener("click",e=>{const b=e.target.closest(".ccard");if(b)show(+b.dataset.i)});
 $("cBack").onclick=back;
 $("cChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;ct=+b.dataset.t;gsel=null;cat();$("cList").scrollTop=0;b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})});
-$("cView").addEventListener("click",()=>{const k=C[cur].k;VW._=(vmode(k)+1)%6;try{localStorage.setItem("gn.view",JSON.stringify(VW))}catch(e){}const st=$("cList").scrollTop;cat();$("cList").scrollTop=st});
+$("cHide").addEventListener("click",()=>{HIDE=!HIDE;try{localStorage.setItem("gn.hide",HIDE?"1":"0")}catch(e){}cat();if(typeof toast==="function")toast(HIDE?"Completados ocultos":"Mostrando completados")});
+$("cView").addEventListener("click",()=>{const k=C[cur].k;const v=vmode(k);VW._=v===0?1:v===1?4:0;try{localStorage.setItem("gn.view",JSON.stringify(VW))}catch(e){}const st=$("cList").scrollTop;cat();$("cList").scrollTop=st});
 $("cList").addEventListener("click",e=>{const gs=e.target.closest("[data-gsel]");if(gs){gsel=+gs.dataset.gsel;cat();$("cList").scrollTop=0;return}const gc=e.target.closest(".gc");if(gc){gsel=+gc.dataset.gc;cat();$("cList").scrollTop=0;return}
   const gv=e.target.closest(".gv");if(gv){sheet(+gv.dataset.gv);return}
   const g=e.target.closest(".cg");if(g){openG[g.dataset.g]=!openG[g.dataset.g];g.classList.toggle("open");return}
@@ -556,9 +562,9 @@ window.FQ=null;const fws=()=>nrm(FQ||"").trim().split(/\s+/).filter(Boolean);
 const fmatch=(txt)=>{const w=fws();if(!w.length)return true;const k=nrm(txt);return w.every(x=>k.includes(x))};
 const fitem=(id,it)=>{if(FQ==null)return true;const x=((window.CEXT||{})[id]||{}).x||[],en=(x.find(r=>r[0]==="Nombre en inglés")||[])[1]||"";return fmatch((it.n||"")+" "+en)};
 function rerender(){if(cur!=null)cat();else grid()}
-function openFilter(){const B=$("cSrch");if(cur!=null)$("cCat").insertBefore(B,$("cChips"));else $("cGrid").insertBefore(B,$("cScroll"));
-  if(FQ==null){FQ="";$("cQ").value=""}B.style.display="";setTimeout(()=>$("cQ").focus(),60)}
-function closeFilter(){FQ=null;$("cSrch").style.display="none";$("cQ").blur();rerender()}
+function openFilter(){const B=$("cSrch");const was=B.style.display!=="none";if(cur!=null)$("cCat").insertBefore(B,$("cChips"));else $("cGrid").insertBefore(B,$("cScroll"));
+  if(FQ==null){FQ="";$("cQ").value=""}B.style.display="";if(!was){B.classList.remove("in");void B.offsetWidth;B.classList.add("in")}setTimeout(()=>$("cQ").focus(),320)}
+function closeFilter(){const B=$("cSrch");FQ=null;$("cQ").blur();B.classList.remove("in");B.classList.add("out");setTimeout(()=>{B.classList.remove("out");B.style.display="none"},240);rerender()}
 $("cQ").addEventListener("input",()=>{FQ=$("cQ").value;rerender();(cur!=null?$("cList"):$("cScroll")).scrollTop=0});
 $("cQ").addEventListener("keydown",e=>{if(e.key==="Enter")$("cQ").blur()});
 $("cQx").onclick=closeFilter;
