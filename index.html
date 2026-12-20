@@ -47,7 +47,7 @@ button{cursor:pointer}
 @keyframes gtw{0%{opacity:1}25%{opacity:.95}100%{opacity:0}}
 @keyframes gtz{0%{transform:scale(1.18);filter:brightness(1.8)}100%{transform:scale(1);filter:none}}
 @keyframes gtt{0%,45%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
-@keyframes gtb{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}40%{box-shadow:0 0 22px 4px rgba(255,255,255,.55)}100%{box-shadow:inset 0 0 0 1px rgba(236,226,246,.55)}}</style>
+@keyframes gtb{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}40%{box-shadow:0 0 22px 4px rgba(255,255,255,.55)}100%{box-shadow:inset 0 0 0 1px rgba(236,226,246,.55)}}.ci.gt.gg .tn small{display:block;font-family:inherit;font-size:.72em;opacity:.8;letter-spacing:.04em;margin-top:2px}.vm2 .ci.gt.gg .tn small{display:none}.cits>.cg{width:100%}</style>
 </head>
 <body>
 <div id="bg"><img src="palms.webp" alt=""></div>
@@ -470,12 +470,16 @@ function cat(){
   $("cChips").style.display=c.tabs.length>1?"":"none";
   $("cChips").innerHTML=c.tabs.map((t,i)=>`<button class="chip h${i===ct?" on":""}" data-t="${i}">${esc(t.n)}</button>`).join("");
   if(T.gal){gallery(c,T);return}
-  let h="";
-  (T.groups||[]).forEach((g,gi)=>{const ii=(g.items||[]).map((_,i)=>`${c.k}.${ct}.${gi}.${i}`),d=ii.filter(x=>M[x]).length,k=`${c.k}.${ct}.${gi}`;
+  let h="";const vm=vmode(c.k),L=$("cList");L.className="cv vm"+vm+(vm>=2?" vmg":"");$("cView").style.display="";$("cView").innerHTML=vm<2?VICO[vm]:gico(6-vm);
+  if(T.groups&&gsel!=null&&T.groups[gsel]){const g=T.groups[gsel],ii=g.items.map((_,i)=>`${c.k}.${ct}.${gsel}.${i}`),d=ii.filter(x=>M[x]).length;
+    $("cChips").style.display="none";$("cCrumb").textContent=c.n+" /";$("cTitle").textContent=g.n;$("cCnt").textContent=`${d} / ${ii.length}`;
+    L.innerHTML=(g.desc?`<div class="cdesc">${esc(g.desc)}</div>`:"")+'<div class="cits">'+g.items.map((it,i)=>item(ii[i],it)).join("")+'</div>';return}
+  (T.groups||[]).forEach((g,gi)=>{const ii=(g.items||[]).map((_,i)=>`${c.k}.${ct}.${gi}.${i}`),d=ii.filter(x=>M[x]).length;
     if(g.one){h+=item(ii[0],g.items[0]);return}
-    h+=`<button class="cg${openG[k]?" open":""}" data-g="${k}"><span class="h">${esc(g.n)}</span><small>${d} / ${ii.length}</small><svg viewBox="0 0 14 14"><path d="M5 2l5 5-5 5"/></svg></button><div class="cgi">${g.desc?`<div class="cdesc">${esc(g.desc)}</div>`:""}${(g.items||[]).map((it,i)=>item(ii[i],it)).join("")}</div>`});
+    if(vm>=2){const th=g.img?`<span class="th"><img src="${g.img}" alt="" loading="lazy"></span>`:thumb(ii[0]);h+=`<button class="ci gt on gg" data-gsel="${gi}">${th}<span class="tn">${esc(g.n)}<small>${d} / ${ii.length}</small></span></button>`;return}
+    h+=`<button class="cg" data-gsel="${gi}"><span class="h">${esc(g.n)}</span><small>${d} / ${ii.length}</small><svg viewBox="0 0 14 14"><path d="M5 2l5 5-5 5"/></svg></button>`});
+  if(h)h='<div class="cits">'+h+'</div>';
   if((T.items||[]).length)h+='<div class="cits">'+T.items.map((it,i)=>item(`${c.k}.${ct}.-.${i}`,it)).join("")+'</div>';
-  const vm=vmode(c.k),L=$("cList");L.className="cv vm"+vm+(vm>=2?" vmg":"");$("cView").style.display="";$("cView").innerHTML=vm<2?VICO[vm]:gico(6-vm);
   L.innerHTML=h;
 }
 /* ---------- galería estilo menú del juego (Vehículos › Coches) ---------- */
@@ -521,7 +525,7 @@ $("cCards").addEventListener("click",e=>{const b=e.target.closest(".ccard");if(b
 $("cBack").onclick=back;
 $("cChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;ct=+b.dataset.t;gsel=null;cat();$("cList").scrollTop=0;b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})});
 $("cView").addEventListener("click",()=>{const k=C[cur].k;VW[k]=(vmode(k)+1)%6;try{localStorage.setItem("gn.view",JSON.stringify(VW))}catch(e){}const st=$("cList").scrollTop;cat();$("cList").scrollTop=st});
-$("cList").addEventListener("click",e=>{const gc=e.target.closest(".gc");if(gc){gsel=+gc.dataset.gc;cat();$("cList").scrollTop=0;return}
+$("cList").addEventListener("click",e=>{const gs=e.target.closest("[data-gsel]");if(gs){gsel=+gs.dataset.gsel;cat();$("cList").scrollTop=0;return}const gc=e.target.closest(".gc");if(gc){gsel=+gc.dataset.gc;cat();$("cList").scrollTop=0;return}
   const gv=e.target.closest(".gv");if(gv){sheet(+gv.dataset.gv);return}
   const g=e.target.closest(".cg");if(g){openG[g.dataset.g]=!openG[g.dataset.g];g.classList.toggle("open");return}
   const it=e.target.closest(".ci");if(!it)return;const id=it.dataset.id,x=e.target.closest("[data-x]");
@@ -535,7 +539,7 @@ $("vSheet").addEventListener("click",e=>{const S=$("vSheet"),x=e.target.closest(
   if(x.dataset.vx==="x"){closeSheet();return}if(x.dataset.vx==="map"){closeSheet();GN.goMap(x.dataset.k);return}if(x.dataset.vx==="comp"){closeSheet();GNC.open(x.dataset.c);return}if(x.dataset.vx==="sub"&&(CEXT[id]||{}).rv){const j=+x.dataset.i;GN.setComp(id+"~"+j,!M[id+"~"+j]);const sc=S.querySelector(".in").scrollTop;sheet(id);S.querySelector(".in").scrollTop=sc;return}if(x.dataset.vx==="sub"){const R=(CEXT[id]||{}).r||[],j=+x.dataset.i;let a=SUB[id]||R.map(()=>!!M[id]);a[j]=!a[j];SUB[id]=a;const all=R.every((_,k)=>a[k]);if(all!==!!M[id])GN.setComp(id,all);subSave();const sc=S.querySelector(".in").scrollTop;sheet(id);S.querySelector(".in").scrollTop=sc;return}if(x.dataset.vx==="ok"){const v=!M[id];if(v)window._rev=id;setTimeout(()=>{window._rev=null},50);if((CEXT[id]||{}).rv)CEXT[id].r.forEach((_,j)=>GN.setComp(id+"~"+j,v));GN.setComp(id,v);if((CEXT[id]||{}).r){SUB[id]=CEXT[id].r.map(()=>v);subSave()}if(v)closeSheet();else sheet(id)}else GN.addTask({c:id,m:null,n:r?r.it.n:id})});
 GN.on(()=>{if(cur!=null){const st=$("cList").scrollTop;cat();$("cList").scrollTop=st}else grid()});
 /* abrir el compendio en un elemento concreto */
-window.GNC={open(id){const r=GN.compItem(id);if(!r)return;cur=r.ci;ct=r.t;if(r.g!=="-")openG[`${r.card.k}.${r.t}.${r.g}`]=true;
+window.GNC={open(id){const r=GN.compItem(id);if(!r)return;cur=r.ci;ct=r.t;gsel=r.g!=="-"&&!(r.card.tabs[r.t].groups[+r.g]||{}).one?+r.g:null;
   $("cGrid").style.display="none";$("cCat").style.display="flex";cat();
   requestAnimationFrame(()=>{const el=$("cList").querySelector(`[data-id="${id}"]`);if(el){el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}
     const ch=$("cChips").querySelector(".chip.on");if(ch)ch.scrollIntoView({inline:"center",block:"nearest"})})}};
